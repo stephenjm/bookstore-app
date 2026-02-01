@@ -17,6 +17,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.stream.Collectors;
+import java.util.Set;
+import java.util.Map;
+import java.util.function.Function;
 
 @Service
 @Transactional
@@ -121,15 +124,23 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
     }
 
     private ShoppingCartDto convertToDto(ShoppingCart cart) {
+        // Batch fetch: collect all ISBNs and fetch books in ONE query
+        Set<String> isbnList = cart.getItems().stream()
+            .map(CartItem::getBookIsbn)
+            .collect(Collectors.toSet());
+
+        Map<String, Book> bookMap = bookRepository.findAllById(isbnList)
+            .stream()
+            .collect(Collectors.toMap(Book::getIsbn, Function.identity()));
+
         var items = cart.getItems().stream()
             .map(item -> {
-                Book book = bookRepository.findById(item.getBookIsbn())
-                    .orElse(null);
+                Book book = bookMap.getOrDefault(item.getBookIsbn(), new Book());
                 return new CartItemDto(
                     item.getBookIsbn(),
-                    book != null ? book.getTitle() : AppConstants.UNKNOWN_TITLE,
+                    book.getTitle() != null ? book.getTitle() : AppConstants.UNKNOWN_TITLE,
                     item.getQuantity(),
-                    book != null && book.getPrice() != null ? book.getPrice() : AppConstants.DEFAULT_PRICE
+                    book.getPrice() != null ? book.getPrice() : AppConstants.DEFAULT_PRICE
                 );
             })
             .collect(Collectors.toList());

@@ -29,7 +29,7 @@ public class InventoryServiceImpl implements InventoryService {
     }
 
     @Override
-    @Cacheable(value = AppConstants.CACHE_INVENTORY, key = "#isbn")
+    @Cacheable(value = AppConstants.CACHE_INVENTORY, key = "#isbn", sync = true)
     @Transactional(readOnly = true)
     public BookV2Dto getBookWithInventory(String isbn) {
         Book book = bookRepository.findById(isbn)
@@ -51,7 +51,7 @@ public class InventoryServiceImpl implements InventoryService {
     }
 
     @Override
-    @Cacheable(value = AppConstants.CACHE_INVENTORY, key = "#isbn")
+    @Cacheable(value = AppConstants.CACHE_INVENTORY, key = "#isbn", sync = true)
     @Transactional(readOnly = true)
     public boolean isInStock(String isbn) {
         return inventoryRepository.findByBookIsbn(isbn)
@@ -79,7 +79,9 @@ public class InventoryServiceImpl implements InventoryService {
     @Override
     @CacheEvict(value = AppConstants.CACHE_INVENTORY, key = "#isbn")
     public void decrementInventory(String isbn, int quantity) {
-        Inventory inventory = inventoryRepository.findByBookIsbn(isbn)
+        // Use pessimistic locking to prevent race conditions
+        // Locks the row exclusively until transaction ends
+        Inventory inventory = inventoryRepository.findByBookIsbnForUpdate(isbn)
             .orElseThrow(() -> new NotFoundException(String.format(AppConstants.INVENTORY_NOT_FOUND, isbn)));
 
         int available = inventory.getAvailable();

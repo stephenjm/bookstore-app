@@ -193,11 +193,11 @@ class InventoryServiceImplTest {
         @Test
         @DisplayName("Should decrement inventory successfully")
         void shouldDecrementSuccessfully() {
-            when(inventoryRepository.findByBookIsbn(testIsbn)).thenReturn(Optional.of(testInventory));
+            when(inventoryRepository.findByBookIsbnForUpdate(testIsbn)).thenReturn(Optional.of(testInventory));
 
             inventoryService.decrementInventory(testIsbn, 3);
 
-            verify(inventoryRepository).findByBookIsbn(testIsbn);
+            verify(inventoryRepository).findByBookIsbnForUpdate(testIsbn);
             verify(inventoryRepository).save(testInventory);
             assertEquals(7, testInventory.getQuantity());
         }
@@ -205,7 +205,7 @@ class InventoryServiceImplTest {
         @Test
         @DisplayName("Should throw exception when insufficient inventory")
         void shouldThrowExceptionWhenInsufficientInventory() {
-            when(inventoryRepository.findByBookIsbn(testIsbn)).thenReturn(Optional.of(testInventory));
+            when(inventoryRepository.findByBookIsbnForUpdate(testIsbn)).thenReturn(Optional.of(testInventory));
 
             assertThrows(BadRequestException.class,
                 () -> inventoryService.decrementInventory(testIsbn, 15));
@@ -215,7 +215,7 @@ class InventoryServiceImplTest {
         @Test
         @DisplayName("Should throw exception when inventory not found")
         void shouldThrowExceptionWhenInventoryNotFound() {
-            when(inventoryRepository.findByBookIsbn(testIsbn)).thenReturn(Optional.empty());
+            when(inventoryRepository.findByBookIsbnForUpdate(testIsbn)).thenReturn(Optional.empty());
 
             assertThrows(NotFoundException.class,
                 () -> inventoryService.decrementInventory(testIsbn, 1));
@@ -225,7 +225,7 @@ class InventoryServiceImplTest {
         @DisplayName("Should not allow negative inventory")
         void shouldNotAllowNegativeInventory() {
             testInventory.setQuantity(5);
-            when(inventoryRepository.findByBookIsbn(testIsbn)).thenReturn(Optional.of(testInventory));
+            when(inventoryRepository.findByBookIsbnForUpdate(testIsbn)).thenReturn(Optional.of(testInventory));
 
             assertThrows(BadRequestException.class,
                 () -> inventoryService.decrementInventory(testIsbn, 10));

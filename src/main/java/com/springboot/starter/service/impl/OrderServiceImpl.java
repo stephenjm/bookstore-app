@@ -21,6 +21,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.stream.Collectors;
+import java.util.Set;
+import java.util.Map;
+import java.util.function.Function;
 
 @Service
 @Transactional
@@ -128,15 +131,25 @@ public class OrderServiceImpl implements OrderService {
     }
 
     private OrderDto convertToDto(Order order) {
+        // Batch fetch: collect all ISBNs and fetch books in ONE query
+        Set<String> isbnList = order.getItems().stream()
+            .map(OrderItem::getBookIsbn)
+            .collect(Collectors.toSet());
+
+        Map<String, Book> bookMap = bookRepository.findAllById(isbnList)
+            .stream()
+            .collect(Collectors.toMap(Book::getIsbn, Function.identity()));
+
         var itemDtos = order.getItems().stream()
-            .map(item -> new OrderItemDto(
-                item.getBookIsbn(),
-                bookRepository.findById(item.getBookIsbn())
-                    .map(Book::getTitle)
-                    .orElse("Unknown"),
-                item.getQuantity(),
-                item.getPriceAtPurchase()
-            ))
+            .map(item -> {
+                Book book = bookMap.getOrDefault(item.getBookIsbn(), new Book());
+                return new OrderItemDto(
+                    item.getBookIsbn(),
+                    book.getTitle() != null ? book.getTitle() : "Unknown",
+                    item.getQuantity(),
+                    item.getPriceAtPurchase()
+                );
+            })
             .collect(Collectors.toList());
 
         return new OrderDto(

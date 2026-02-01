@@ -8,6 +8,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.List;
@@ -76,17 +77,20 @@ public class BookController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<BookDto> create(@Valid @RequestBody CreateBookRequest req) {
         BookDto created = bookService.create(req);
         return ResponseEntity.status(201).body(created);
     }
 
     @PutMapping("/{isbn}")
+    @PreAuthorize("hasRole('ADMIN')")
     public BookDto update(@PathVariable String isbn, @Valid @RequestBody UpdateBookRequest req) {
         return bookService.update(isbn, req);
     }
 
     @DeleteMapping("/{isbn}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable String isbn) {
         bookService.delete(isbn);
         return ResponseEntity.noContent().build();
