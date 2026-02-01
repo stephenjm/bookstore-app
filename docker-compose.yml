@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  # Primary (Write) Database
+  db-primary:
+    image: mysql:8.0
+    container_name: bookstore-db-primary
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: bookstore
+      MYSQL_USER: app
+      MYSQL_PASSWORD: apppass
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_primary_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpass"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    command: --server-id=1 --log-bin=mysql-bin --binlog-format=ROW
+
+  # Replica (Read) Database - Optional, defaults to primary in docker-compose if not used
+  db-replica:
+    image: mysql:8.0
+    container_name: bookstore-db-replica
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: bookstore
+      MYSQL_USER: app
+      MYSQL_PASSWORD: apppass
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_replica_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpass"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    command: --server-id=2 --relay-log=mysql-relay-bin --log-bin=mysql-bin --binlog-format=ROW
+    depends_on:
+      db-primary:
+        condition: service_healthy
+
+  app:
+    build: .
+    container_name: bookstore-app
+    depends_on:
+      db-primary:
+        condition: service_healthy
+    environment:
+      # Primary (Write) database connection
+      SPRING_DATABASE_PRIMARY_URL: jdbc:mysql://db-primary:3306/bookstore
+      SPRING_DATABASE_PRIMARY_USERNAME: app
+      SPRING_DATABASE_PRIMARY_PASSWORD: apppass
+      # Replica (Read) database connection - Comment out to use primary for both
+      SPRING_DATABASE_REPLICA_URL: jdbc:mysql://db-replica:3306/bookstore
+      SPRING_DATABASE_REPLICA_USERNAME: app
+      SPRING_DATABASE_REPLICA_PASSWORD: apppass
+      SPRING_PROFILES_ACTIVE: dev
+    ports:
+      - "9090:9090"
+    restart: on-failure
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9090/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db_primary_data:
+  db_replica_data:
