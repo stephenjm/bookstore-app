@@ -227,10 +227,9 @@ class InventoryServiceImplTest {
             testInventory.setQuantity(5);
             when(inventoryRepository.findByBookIsbn(testIsbn)).thenReturn(Optional.of(testInventory));
 
-            inventoryService.decrementInventory(testIsbn, 10);
-
-            assertEquals(0, testInventory.getQuantity());
-            verify(inventoryRepository).save(testInventory);
+            assertThrows(BadRequestException.class,
+                () -> inventoryService.decrementInventory(testIsbn, 10));
+            verify(inventoryRepository, never()).save(any());
         }
     }
 
