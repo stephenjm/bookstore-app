@@ -3,6 +3,7 @@ package com.springboot.starter.model;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 
 @Entity
 @Table(name = "books")
@@ -14,6 +15,9 @@ public class Book {
     private String title;
     private String author;
     private String publisher;
+    private String description;
+    private String category;
+    private BigDecimal price;
 
     public Book() {
     }
@@ -23,6 +27,8 @@ public class Book {
         this.title = title;
         this.author = author;
         this.publisher = publisher;
+        this.category = "General";
+        this.price = new BigDecimal("9.99");
     }
 
     public String getIsbn() {
@@ -57,4 +63,27 @@ public class Book {
         this.publisher = publisher;
     }
 
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public BigDecimal getPrice() {
+        return price;
+    }
+
+    public void setPrice(BigDecimal price) {
+        this.price = price;
+    }
 }

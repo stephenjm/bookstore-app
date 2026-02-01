@@ -2,6 +2,7 @@ plugins {
     id 'java'
     id 'org.springframework.boot' version '4.0.2'
     id 'io.spring.dependency-management' version '1.1.7'
+    id 'jacoco'
 }
 
 group = 'com.springboot'
@@ -25,17 +26,18 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-cache'
     implementation 'org.flywaydb:flyway-mysql'
+    implementation 'com.github.ben-manes.caffeine:caffeine'
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
     runtimeOnly 'com.mysql:mysql-connector-j'
     runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
-    testImplementation 'org.springframework.boot:spring-boot-starter-flyway-test'
-    testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
-    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.boot:spring-boot-testcontainers'
     testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
     testImplementation 'org.testcontainers:testcontainers-mysql'
+    testImplementation 'org.mockito:mockito-core:5.2.0'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.2.0'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
@@ -63,3 +65,117 @@ task integrationTest(type: Test) {
 
     shouldRunAfter test
 }
+
+// JaCoCo Code Coverage Configuration
+jacoco {
+    toolVersion = "0.8.10"
+}
+
+// Generate JaCoCo coverage report
+task jacocoTestReport(type: JacocoReport, dependsOn: test) {
+    description = 'Generate JaCoCo coverage report'
+    group = 'verification'
+
+    executionData(test)
+
+    sourceDirectories.setFrom(sourceSets.main.allSource.srcDirs)
+    classDirectories.setFrom(sourceSets.main.output)
+
+    reports {
+        xml.required = true
+        html.required = true
+        csv.required = false
+    }
+
+    afterEvaluate {
+        classDirectories.setFrom(files(classDirectories.files.collect {
+            fileTree(dir: it, exclude: [
+                '**/audit/**',
+                '**/config/**',
+                '**/dto/**',
+                '**/exception/**',
+                '**/model/**',
+                '**/repository/**',
+                '**/util/**',
+                '**/StarterApplication.class'
+            ])
+        }))
+    }
+}
+
+// Quality gate task - enforces 80% code coverage
+task jacocoTestCoverageVerification(type: JacocoCoverageVerification, dependsOn: jacocoTestReport) {
+    description = 'Verify code coverage meets quality gate (80%)'
+    group = 'verification'
+
+    executionData(test)
+
+    sourceDirectories.setFrom(sourceSets.main.allSource.srcDirs)
+    classDirectories.setFrom(sourceSets.main.output)
+
+    violationRules {
+        // Overall coverage rule: 80% line coverage minimum
+        rule {
+            element = 'BUNDLE'
+            excludes = ['**/audit/**', '**/config/**', '**/dto/**', '**/exception/**', '**/model/**', '**/repository/**', '**/util/**', '**/StarterApplication.class']
+
+            limit {
+                minimum = 0.80
+                counter = 'LINE'
+            }
+        }
+
+        // Service classes: 85% minimum (business logic)
+        rule {
+            element = 'CLASS'
+            includes = ['com.springboot.starter.service.impl.*']
+
+            limit {
+                minimum = 0.85
+                counter = 'LINE'
+            }
+        }
+
+        // Controller classes: 80% minimum
+        rule {
+            element = 'CLASS'
+            includes = ['com.springboot.starter.controller.*']
+
+            limit {
+                minimum = 0.80
+                counter = 'LINE'
+            }
+        }
+    }
+
+    afterEvaluate {
+        classDirectories.setFrom(files(classDirectories.files.collect {
+            fileTree(dir: it, exclude: [
+                '**/audit/**',
+                '**/config/**',
+                '**/dto/**',
+                '**/exception/**',
+                '**/model/**',
+                '**/repository/**',
+                '**/util/**',
+                '**/StarterApplication.class'
+            ])
+        }))
+    }
+}
+
+// Make test task depend on coverage verification
+test.finalizedBy jacocoTestCoverageVerification
+
+// Custom task to check coverage and report
+task testWithCoverage {
+    description = 'Run tests and generate coverage report'
+    group = 'verification'
+    dependsOn jacocoTestReport
+}
+
+// Print coverage report location
+jacocoTestReport.doLast {
+    println "JaCoCo report generated: build/reports/jacoco/test/html/index.html"
+}
+

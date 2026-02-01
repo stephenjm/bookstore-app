@@ -3,6 +3,7 @@ package com.springboot.starter.config;
 import com.springboot.starter.dto.CreateBookRequest;
 import com.springboot.starter.dto.RegisterRequest;
 import com.springboot.starter.service.BookService;
+import com.springboot.starter.service.InventoryService;
 import com.springboot.starter.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,10 +20,12 @@ public class DataInitializer implements ApplicationRunner {
 
     private final UserService userService;
     private final BookService bookService;
+    private final InventoryService inventoryService;
 
-    public DataInitializer(UserService userService, BookService bookService) {
+    public DataInitializer(UserService userService, BookService bookService, InventoryService inventoryService) {
         this.userService = userService;
         this.bookService = bookService;
+        this.inventoryService = inventoryService;
     }
 
     @Override
@@ -46,6 +49,13 @@ public class DataInitializer implements ApplicationRunner {
         try {
             bookService.create(new CreateBookRequest() {{ setIsbn("9780306406157"); setTitle("Sample Book 1"); setAuthor("Author A"); setPublisher("Publisher X"); }});
             log.info("Seeded sample book 9780306406157 (dev profile)");
+            // create inventory for seeded book
+            try {
+                inventoryService.createInventoryForBook("9780306406157", 10);
+                log.info("Created inventory for 9780306406157 with quantity 10");
+            } catch (Exception ex) {
+                log.debug("Inventory creation skipped or failed: {}", ex.getMessage());
+            }
         } catch (Exception ex) {
             log.debug("Sample book seeding skipped or failed: {}", ex.getMessage());
         }
@@ -53,6 +63,13 @@ public class DataInitializer implements ApplicationRunner {
         try {
             bookService.create(new CreateBookRequest() {{ setIsbn("9783161484100"); setTitle("Sample Book 2"); setAuthor("Author B"); setPublisher("Publisher Y"); }});
             log.info("Seeded sample book 9783161484100 (dev profile)");
+            // create inventory for seeded book
+            try {
+                inventoryService.createInventoryForBook("9783161484100", 10);
+                log.info("Created inventory for 9783161484100 with quantity 10");
+            } catch (Exception ex) {
+                log.debug("Inventory creation skipped or failed: {}", ex.getMessage());
+            }
         } catch (Exception ex) {
             log.debug("Sample book seeding skipped or failed: {}", ex.getMessage());
         }
