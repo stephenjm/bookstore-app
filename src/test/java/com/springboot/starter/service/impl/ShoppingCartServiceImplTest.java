@@ -20,6 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -297,7 +298,6 @@ class ShoppingCartServiceImplTest {
             assertEquals(0, testCart.getItems().size());
             verify(cartRepository).save(testCart);
         }
-
         @Test
         @DisplayName("Should throw exception when cart not found")
         void shouldThrowExceptionWhenCartNotFound() {
@@ -305,6 +305,102 @@ class ShoppingCartServiceImplTest {
 
             assertThrows(NotFoundException.class,
                 () -> cartService.clearCart(testUserId));
+        }
+    }
+
+    @Nested
+    @DisplayName("Edge Case and Validation Tests")
+    class EdgeCaseTests {
+
+        @Test
+        @DisplayName("Should throw exception when removing from non-existent cart")
+        void shouldThrowExceptionWhenRemovingFromNonExistentCart() {
+            when(cartRepository.findByUserId(testUserId)).thenReturn(Optional.empty());
+
+            assertThrows(Exception.class,
+                () -> cartService.removeItem(testUserId, testIsbn));
+        }
+
+        @Test
+        @DisplayName("Should handle getting cart that is empty")
+        void shouldHandleGettingEmptyCart() {
+            testCart.setItems(new ArrayList<>());
+            when(cartRepository.findByUserId(testUserId)).thenReturn(Optional.of(testCart));
+
+            ShoppingCartDto cartDto = cartService.getCart(testUserId);
+
+            assertNotNull(cartDto);
+        }
+
+        @Test
+        @DisplayName("Should handle clearing cart multiple times")
+        void shouldHandleClearingMultipleTimes() {
+            when(cartRepository.findByUserId(testUserId)).thenReturn(Optional.of(testCart));
+            when(cartRepository.save(any(ShoppingCart.class))).thenReturn(testCart);
+
+            cartService.clearCart(testUserId);
+            assertEquals(0, testCart.getItems().size());
+
+            cartService.clearCart(testUserId);
+            assertEquals(0, testCart.getItems().size());
+        }
+
+        @Test
+        @DisplayName("Should handle removing all items from cart")
+        void shouldHandleRemovingAllItems() {
+            CartItem item = new CartItem();
+            item.setBookIsbn(testIsbn);
+            testCart.getItems().add(item);
+
+            when(cartRepository.findByUserId(testUserId)).thenReturn(Optional.of(testCart));
+            when(cartRepository.save(any(ShoppingCart.class))).thenReturn(testCart);
+
+            cartService.removeItem(testUserId, testIsbn);
+            assertEquals(0, testCart.getItems().size());
+        }
+
+        @Test
+        @DisplayName("Should handle creating cart for user without existing cart")
+        void shouldCreateNewCartWhenNotExists() {
+            ShoppingCart newCart = new ShoppingCart();
+            newCart.setUserId(9999L);
+            newCart.setItems(new ArrayList<>());
+
+            when(cartRepository.findByUserId(9999L)).thenReturn(Optional.empty());
+            when(cartRepository.save(any(ShoppingCart.class))).thenReturn(newCart);
+
+            ShoppingCartDto result = cartService.getCart(9999L);
+
+            assertNotNull(result);
+        }
+
+        @Test
+        @DisplayName("Should throw exception when updating non-existent item quantity")
+        void shouldThrowExceptionWhenItemDoesNotExist() {
+            when(cartRepository.findByUserId(testUserId)).thenReturn(Optional.of(testCart));
+
+            assertThrows(Exception.class,
+                () -> cartService.updateItemQuantity(testUserId, "NON-EXISTENT", 5));
+        }
+
+        @Test
+        @DisplayName("Should handle getting cart total for cart with items")
+        void shouldGetCartWithItems() {
+            CartItem item1 = new CartItem();
+            item1.setBookIsbn("ISBN-1");
+            item1.setQuantity(2);
+
+            CartItem item2 = new CartItem();
+            item2.setBookIsbn("ISBN-2");
+            item2.setQuantity(1);
+
+            testCart.setItems(new ArrayList<>(List.of(item1, item2)));
+            when(cartRepository.findByUserId(testUserId)).thenReturn(Optional.of(testCart));
+
+            ShoppingCartDto cartDto = cartService.getCart(testUserId);
+
+            assertNotNull(cartDto);
+            assertEquals(2, testCart.getItems().size());
         }
     }
 }

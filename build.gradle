@@ -34,8 +34,8 @@ dependencies {
     runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
     implementation 'io.micrometer:micrometer-core'
 
-    // Distributed Tracing (Phase 2)
-    implementation 'org.springframework.cloud:spring-cloud-starter-sleuth:4.0.4'
+    // Note: Spring Cloud Sleuth for distributed tracing to be added in future release
+    // when compatible version is available for Spring Boot 4.0.2
 
     // Security (Phase 2)
     implementation 'io.jsonwebtoken:jjwt-api:0.12.3'
