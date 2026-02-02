@@ -1,0 +1,55 @@
+meta {
+  name: Create Order
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/{{apiVersion}}/orders
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{username}}
+  password: {{password}}
+}
+
+body:json {
+  {
+    "items": [
+      {
+        "bookIsbn": "{{bookIsbn}}",
+        "quantity": 1
+      }
+    ],
+    "notes": "Test order from Bruno"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar("orderId", res.body.id);
+  }
+}
+
+tests {
+  test("Order created", function() {
+    expect(res.status).to.equal(201);
+  });
+
+  test("Order has ID", function() {
+    expect(res.body.id).to.exist;
+  });
+
+  test("Order status is PENDING", function() {
+    expect(res.body.status).to.equal("PENDING");
+  });
+
+  test("Order structure valid", function() {
+    expect(res.body).to.have.property("userId");
+    expect(res.body).to.have.property("orderDate");
+    expect(res.body).to.have.property("totalPrice");
+    expect(res.body).to.have.property("items");
+  });
+}

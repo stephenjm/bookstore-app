@@ -1,0 +1,39 @@
+meta {
+  name: Get Book with Inventory
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/{{apiVersion}}/books/{{bookIsbn}}
+  auth: basic
+}
+
+auth:basic {
+  username: {{username}}
+  password: {{password}}
+}
+
+script:pre-request {
+  // Set default ISBN if not already set
+  if (!bru.getVar("bookIsbn")) {
+    bru.setVar("bookIsbn", "9780306406157");
+  }
+}
+
+tests {
+  test("Get book successful", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Book has required fields", function() {
+    expect(res.body).to.have.property("isbn");
+    expect(res.body).to.have.property("title");
+    expect(res.body).to.have.property("author");
+    expect(res.body).to.have.property("availableQuantity");
+  });
+
+  test("Inventory info present", function() {
+    expect(res.body.availableQuantity).to.be.a("number");
+  });
+}

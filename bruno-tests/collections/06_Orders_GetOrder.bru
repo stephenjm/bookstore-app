@@ -1,0 +1,39 @@
+meta {
+  name: Get Order
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/{{apiVersion}}/orders/{{orderId}}
+  auth: basic
+}
+
+auth:basic {
+  username: {{username}}
+  password: {{password}}
+}
+
+tests {
+  test("Get order successful", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Order has correct ID", function() {
+    expect(res.body.id).to.equal(parseInt(bru.getVar("orderId")));
+  });
+
+  test("Order structure valid", function() {
+    expect(res.body).to.have.property("id");
+    expect(res.body).to.have.property("userId");
+    expect(res.body).to.have.property("status");
+    expect(res.body).to.have.property("orderDate");
+    expect(res.body).to.have.property("totalPrice");
+    expect(res.body).to.have.property("items");
+  });
+
+  test("Order items array exists", function() {
+    expect(res.body.items).to.be.an("array");
+    expect(res.body.items.length).to.be.at.least(1);
+  });
+}

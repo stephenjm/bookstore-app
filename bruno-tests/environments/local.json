@@ -1,0 +1,15 @@
+{
+  "version": "1",
+  "name": "Local",
+  "variables": {
+    "baseUrl": "http://localhost:9090",
+    "apiVersion": "v2",
+    "username": "user",
+    "password": "userpass",
+    "adminUsername": "admin",
+    "adminPassword": "adminpass",
+    "authToken": "",
+    "bookIsbn": "9780306406157",
+    "orderId": "1"
+  }
+}

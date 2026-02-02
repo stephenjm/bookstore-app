@@ -1,0 +1,15 @@
+{
+  "version": "1",
+  "name": "Development",
+  "variables": {
+    "baseUrl": "https://dev-api.bookstore.com",
+    "apiVersion": "v2",
+    "username": "dev_user",
+    "password": "dev_userpass",
+    "adminUsername": "dev_admin",
+    "adminPassword": "dev_adminpass",
+    "authToken": "",
+    "bookIsbn": "9780306406157",
+    "orderId": "1"
+  }
+}

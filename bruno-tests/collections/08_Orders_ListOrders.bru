@@ -1,0 +1,31 @@
+meta {
+  name: Get User Orders
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/{{apiVersion}}/orders?page=0&size=10
+  auth: basic
+}
+
+auth:basic {
+  username: {{username}}
+  password: {{password}}
+}
+
+tests {
+  test("Get orders successful", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Orders array exists", function() {
+    expect(res.body.content).to.be.an("array");
+  });
+
+  test("Pagination info present", function() {
+    expect(res.body).to.have.property("page");
+    expect(res.body.page).to.have.property("size");
+    expect(res.body.page).to.have.property("totalElements");
+  });
+}

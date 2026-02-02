@@ -1,0 +1,30 @@
+meta {
+  name: Clear Shopping Cart
+  type: http
+  seq: 9
+}
+
+delete {
+  url: {{baseUrl}}/{{apiVersion}}/shopping-cart
+  auth: basic
+}
+
+auth:basic {
+  username: {{username}}
+  password: {{password}}
+}
+
+tests {
+  test("Cart cleared successfully", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Cart is empty", function() {
+    expect(res.body.itemCount).to.equal(0);
+  });
+
+  test("Items array is empty", function() {
+    expect(res.body.items).to.be.an("array");
+    expect(res.body.items.length).to.equal(0);
+  });
+}

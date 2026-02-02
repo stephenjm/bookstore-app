@@ -1,0 +1,30 @@
+meta {
+  name: Cancel Order
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/{{apiVersion}}/orders/{{orderId}}/cancel
+  auth: basic
+}
+
+auth:basic {
+  username: {{username}}
+  password: {{password}}
+}
+
+tests {
+  test("Order cancelled successfully", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Order status changed to CANCELLED", function() {
+    expect(res.body.status).to.equal("CANCELLED");
+  });
+
+  test("Order structure valid after cancellation", function() {
+    expect(res.body).to.have.property("id");
+    expect(res.body).to.have.property("status");
+  });
+}

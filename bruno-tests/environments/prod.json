@@ -1,0 +1,15 @@
+{
+  "version": "1",
+  "name": "Production",
+  "variables": {
+    "baseUrl": "https://api.bookstore.com",
+    "apiVersion": "v2",
+    "username": "prod_user",
+    "password": "prod_userpass",
+    "adminUsername": "prod_admin",
+    "adminPassword": "prod_adminpass",
+    "authToken": "",
+    "bookIsbn": "9780306406157",
+    "orderId": "1"
+  }
+}

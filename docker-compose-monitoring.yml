@@ -1,0 +1,313 @@
+# ============================================================================
+# DOCKER COMPOSE MONITORING STACK CONFIGURATION
+# ============================================================================
+# This file orchestrates 4 containerized services for a complete monitoring stack:
+# 1. MySQL - Database (stores business data)
+# 2. Bookstore App - Spring Boot microservice (generates metrics)
+# 3. Prometheus - Time-series database (stores metrics)
+# 4. Grafana - Visualization tool (creates dashboards)
+#
+# How to use:
+#   docker-compose -f docker-compose-monitoring.yml up -d      # Start all services
+#   docker-compose -f docker-compose-monitoring.yml ps         # Check status
+#   docker-compose -f docker-compose-monitoring.yml logs -f    # View logs
+#   docker-compose -f docker-compose-monitoring.yml down       # Stop all services
+# ============================================================================
+
+version: '3.8'
+
+services:
+
+  # ============================================================================
+  # SERVICE 1: MYSQL DATABASE
+  # ============================================================================
+  # Purpose: Persistent data storage for the bookstore application
+  # Database stores: Users, books, orders, cart items
+  mysql:
+    # Docker image: MySQL version 8.0 (stable, widely used)
+    image: mysql:8.0
+
+    # Container name for easy reference in Docker commands
+    # Used in network DNS resolution (app connects to http://mysql:3306)
+    container_name: bookstore-mysql
+
+    # Environment variables (passed to container at startup)
+    environment:
+      # MySQL root user password (set at first startup)
+      MYSQL_ROOT_PASSWORD: password
+
+      # Database to create automatically when container starts
+      MYSQL_DATABASE: bookstore
+
+    # Port mapping: host_port:container_port
+    # 3306 is MySQL's default port
+    # Maps: localhost:3306 (host) → 3306 (inside container)
+    # Access from host: mysql -h localhost -u root -p
+    # Access from other containers: mysql://mysql:3306 (uses Docker DNS)
+    ports:
+      - "3306:3306"
+
+    # Named volumes: persist data across container restarts
+    # Without volumes, data is lost when container stops
+    # mysql_data: Docker-managed volume (defined at bottom of file)
+    # /var/lib/mysql: where MySQL stores database files inside container
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+    # Health check: verify MySQL is running and responding
+    # test: command to run (mysqladmin ping checks MySQL responsiveness)
+    # interval: run health check every 10 seconds
+    # timeout: command must complete within 5 seconds
+    # retries: after 5 failed checks (50 seconds), mark unhealthy
+    healthcheck:
+      test: mysqladmin ping -h localhost -u root -ppassword
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================================
+  # SERVICE 2: SPRING BOOT BOOKSTORE APPLICATION
+  # ============================================================================
+  # Purpose: REST API microservice that serves business logic
+  # Generates: HTTP metrics, JVM metrics, database metrics
+  app:
+    # Build from local Dockerfile (creates image if doesn't exist)
+    # Dockerfile located in root of project
+    build: .
+
+    # Container name for DNS resolution and reference
+    container_name: bookstore-app
+
+    # Port mapping: 8081 (host) → 8080 (container)
+    # Accessible from host: http://localhost:8081
+    # Accessed from other containers: http://app:8080
+    # Why different ports? Port 8080 is reserved in corporate environments
+    ports:
+      - "8081:8080"
+
+    # Environment variables: Spring Boot configuration
+    environment:
+      # Active profile: tells Spring Boot to use application-prod.yml
+      # Profiles: dev (development), staging, prod (production)
+      # prod profile has optimized settings for monitoring
+      SPRING_PROFILES_ACTIVE: prod
+
+      # Database connection URL
+      # jdbc:mysql://mysql:3306/bookstore
+      #   mysql = Docker service hostname (Docker DNS resolves to container IP)
+      #   3306 = MySQL port inside container
+      #   bookstore = database name created by MySQL service
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/bookstore
+
+      # Database credentials
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: password
+
+    # Startup dependencies: wait for MySQL to be healthy
+    # condition: service_healthy = don't start until MySQL health check passes
+    # This ensures database is ready before app tries to connect
+    # Prevents connection errors during startup
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+    # Health check: verify app is running and responsive
+    # test: curl to /actuator/health (Spring Boot health endpoint)
+    #   - Returns HTTP 200 if app is healthy
+    #   - Returns HTTP 503 or connection error if unhealthy
+    # || exit 1: exit code 1 if curl fails (signals unhealthy)
+    # interval: check every 10 seconds
+    # timeout: request must complete within 5 seconds
+    # retries: after 5 failed checks (50 seconds), mark unhealthy
+    healthcheck:
+      test: curl -f http://localhost:8080/actuator/health || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================================
+  # SERVICE 3: PROMETHEUS (METRICS STORAGE)
+  # ============================================================================
+  # Purpose: Time-series database that stores metrics collected from app
+  # Stores: HTTP request counts, response times, JVM memory, CPU, disk, etc.
+  # Data retention: 15 days (then old data is deleted)
+  prometheus:
+    # Official Prometheus image from prom organization
+    image: prom/prometheus:latest
+
+    container_name: bookstore-prometheus
+
+    # Port mapping: 9090 (host) → 9090 (container)
+    # Access Prometheus UI: http://localhost:9090
+    # Grafana queries Prometheus: http://prometheus:9090 (Docker DNS)
+    ports:
+      - "9090:9090"
+
+    # Volume mounts: pass config files and persist data
+    volumes:
+      # Mount local config file into container
+      # ./monitoring/prometheus.yml (host)
+      #   ↓ mounted as ↓
+      # /etc/prometheus/prometheus.yml (inside container)
+      # Config file tells Prometheus:
+      #   - How often to scrape metrics (15 seconds)
+      #   - Where to scrape from (app:8080/api/actuator/prometheus)
+      #   - Which alert rules to evaluate (alerts.yml)
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+
+      # Persist metrics data across container restarts
+      # Without this volume, metrics are lost when container stops
+      # prometheus_data = Docker-managed volume (defined at bottom)
+      # /prometheus = where Prometheus stores metric database inside container
+      - prometheus_data:/prometheus
+
+    # Command: flags passed to Prometheus on startup
+    # --config.file: path to config file (mounted above)
+    # --storage.tsdb.path: where to store metrics database
+    # --storage.tsdb.retention.time: how long to keep metrics (15 days)
+    #   After 15 days, oldest metrics are automatically deleted
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=15d'
+
+    # Startup dependency: wait for app to be healthy
+    # Prometheus needs app metrics endpoint to be available
+    depends_on:
+      - app
+
+  # ============================================================================
+  # SERVICE 4: GRAFANA (VISUALIZATION & DASHBOARDS)
+  # ============================================================================
+  # Purpose: Beautiful dashboards that visualize Prometheus metrics
+  # Creates: Graphs, gauges, heatmaps, tables showing system health
+  grafana:
+    # Official Grafana image from grafana organization
+    image: grafana/grafana:latest
+
+    container_name: bookstore-grafana
+
+    # Port mapping: 3000 (host) → 3000 (container)
+    # Access Grafana UI: http://localhost:3000
+    # Login: admin / admin (default credentials)
+    ports:
+      - "3000:3000"
+
+    # Environment variables: Grafana configuration
+    environment:
+      # Security: admin user credentials
+      # Default login if not overridden
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+
+      # Optional: Install plugins for additional visualizations
+      # grafana-piechart-panel = plugin for pie chart visualizations
+      GF_INSTALL_PLUGINS: grafana-piechart-panel
+
+    # Volume mounts: persist dashboards and provisioning configs
+    volumes:
+      # Persist Grafana data (dashboards, users, settings)
+      # Without this, dashboards are lost when container restarts
+      # grafana_data = Docker-managed volume (defined at bottom)
+      # /var/lib/grafana = where Grafana stores data inside container
+      - grafana_data:/var/lib/grafana
+
+      # Mount provisioning configuration directory
+      # ./monitoring/grafana/provisioning (host)
+      #   ↓ mounted as ↓
+      # /etc/grafana/provisioning (inside container)
+      # Contents:
+      #   - datasources/ : defines Prometheus as data source
+      #   - dashboards/ : pre-configured dashboards (auto-imported on startup)
+      # Allows automatic setup without manual Grafana UI clicks
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning
+
+    # Startup dependency: wait for Prometheus to be healthy
+    # Grafana needs Prometheus data source to query metrics
+    depends_on:
+      - prometheus
+
+    # Health check: verify Grafana is running
+    # test: curl to /api/health (Grafana API health endpoint)
+    #   - Returns HTTP 200 if Grafana is healthy
+    #   - Returns error if unhealthy
+    # interval: check every 10 seconds
+    # timeout: request must complete within 5 seconds
+    # retries: after 5 failed checks (50 seconds), mark unhealthy
+    healthcheck:
+      test: curl -f http://localhost:3000/api/health || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+# ============================================================================
+# NAMED VOLUMES
+# ============================================================================
+# Docker-managed storage that persists data across container restarts
+# Volumes are deleted when running: docker-compose down -v
+# Volumes persist when running: docker-compose down (without -v)
+# ============================================================================
+
+volumes:
+  # MySQL volume: stores database files
+  # Path inside container: /var/lib/mysql
+  # Persists: tables, indexes, configuration
+  mysql_data:
+
+  # Prometheus volume: stores metrics time-series database
+  # Path inside container: /prometheus
+  # Persists: all metric data collected over 15 days
+  prometheus_data:
+
+  # Grafana volume: stores dashboards, users, configurations
+  # Path inside container: /var/lib/grafana
+  # Persists: all dashboards you create, user settings, plugins
+
+  grafana_data:
+
+# ============================================================================
+# NETWORKING NOTES
+# ============================================================================
+# Docker Compose automatically creates a network connecting all services
+# Services can reach each other by hostname (service name):
+#   - app → mysql:3306 (Spring Boot connects to database)
+#   - prometheus → app:8080 (Prometheus scrapes metrics)
+#   - grafana → prometheus:9090 (Grafana queries metrics)
+#
+# From host machine, connect to exposed ports:
+#   - http://localhost:3000 (Grafana)
+#   - http://localhost:9090 (Prometheus)
+#   - http://localhost:8081 (Spring Boot app)
+#   - localhost:3306 (MySQL)
+# ============================================================================
+
+# ============================================================================
+# COMMON COMMANDS
+# ============================================================================
+# Start all services:
+#   docker-compose -f docker-compose-monitoring.yml up -d
+#
+# View service status:
+#   docker-compose -f docker-compose-monitoring.yml ps
+#
+# View logs (all services):
+#   docker-compose -f docker-compose-monitoring.yml logs -f
+#
+# View logs (specific service):
+#   docker-compose -f docker-compose-monitoring.yml logs -f app
+#   docker-compose -f docker-compose-monitoring.yml logs -f prometheus
+#
+# Stop all services (keep volumes):
+#   docker-compose -f docker-compose-monitoring.yml down
+#
+# Stop all services (delete volumes, including data):
+#   docker-compose -f docker-compose-monitoring.yml down -v
+#
+# Restart a service:
+#   docker-compose -f docker-compose-monitoring.yml restart prometheus
+#
+# Execute command in container:
+#   docker-compose -f docker-compose-monitoring.yml exec app bash
+#   docker-compose -f docker-compose-monitoring.yml exec prometheus sh
+# ============================================================================
+

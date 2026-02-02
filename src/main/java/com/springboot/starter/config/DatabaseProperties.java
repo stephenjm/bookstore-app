@@ -1,7 +1,6 @@
 package com.springboot.starter.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
 
 /**
  * Database configuration properties for primary and replica instances.
@@ -14,7 +13,6 @@ import org.springframework.stereotype.Component;
  * SPRING_DATABASE_REPLICA_USERNAME=root
  * SPRING_DATABASE_REPLICA_PASSWORD=password
  */
-@Component
 @ConfigurationProperties(prefix = "spring.database")
 public class DatabaseProperties {
 

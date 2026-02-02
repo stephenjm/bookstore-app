@@ -1,0 +1,139 @@
+# ============================================================================
+# PROMETHEUS CONFIGURATION FILE
+# ============================================================================
+# This file configures Prometheus:
+# 1. How often to scrape metrics from targets (scrape_interval)
+# 2. Which targets to scrape from (scrape_configs)
+# 3. Which alert rules to evaluate (rule_files)
+# 4. External labels to attach to all metrics
+# ============================================================================
+
+global:
+  # ========== SCRAPE INTERVAL ==========
+  # How often Prometheus will pull metrics from targets (your Spring Boot app)
+  # Value: 15s (15 seconds)
+  # - Lower value = more frequent data collection, higher storage/CPU usage
+  # - Higher value = less detailed data, less resource usage
+  # - 15s is recommended: captures issues while keeping resource overhead low
+  scrape_interval: 15s
+
+  # ========== EVALUATION INTERVAL ==========
+  # How often Prometheus evaluates alert rules (check if conditions are met)
+  # Value: 15s (15 seconds)
+  # - Alert rules from alerts.yml are checked every 15 seconds
+  # - If condition is true for its "for" duration (e.g., 5m), alert fires
+  # Example: "if error_rate > 5% for 5 minutes" checks every 15s, fires after 5m
+  evaluation_interval: 15s
+
+  # ========== EXTERNAL LABELS ==========
+  # These labels are automatically added to EVERY metric scraped by this instance
+  # Useful for:
+  # - Distinguishing metrics from different Prometheus instances
+  # - Identifying environment (production/staging/dev)
+  # - Filtering metrics in Grafana dashboards by environment/cluster
+  # - Routing alerts to different teams by cluster/service
+  external_labels:
+    cluster: 'production'       # Which environment: production/staging/development
+    service: 'bookstore'        # Which service/application this Prometheus monitors
+
+# ============================================================================
+# SCRAPE CONFIGURATIONS
+# ============================================================================
+# Defines WHERE metrics come FROM and HOW to collect them
+# Each scrape_config is a "job" that scrapes metrics from one or more targets
+# Prometheus pulls metrics from each target every scrape_interval
+# ============================================================================
+
+scrape_configs:
+  # ========== JOB: BOOKSTORE APPLICATION ==========
+  # Collects metrics from the Spring Boot Bookstore microservice
+  # How it works:
+  # 1. Every 15 seconds (scrape_interval), Prometheus wakes up
+  # 2. Makes HTTP GET request to target: http://app:8080/api/actuator/prometheus
+  # 3. Receives metrics in Prometheus format (text-based)
+  # 4. Parses metrics and stores with timestamp
+  # 5. Deletes old data older than retention period (default 15 days)
+  - job_name: 'bookstore-app'
+
+    # ------- METRICS PATH -------
+    # HTTP endpoint on the target where Prometheus metrics are exposed
+    # Value: '/api/actuator/prometheus'
+    # - This is the standard Spring Boot Actuator path for Prometheus metrics
+    # - Must be enabled in your application.yml: management.endpoints.web.exposure.include=prometheus
+    # - Metrics format: Text-based, one metric per line
+    metrics_path: '/api/actuator/prometheus'
+
+    # ------- STATIC TARGETS -------
+    # List of servers to scrape from (static = hardcoded, not auto-discovered)
+    # Value: ['app:8080']
+    # - 'app' = Docker service hostname (resolved by Docker DNS)
+    # - '8080' = port inside container
+    # - URL becomes: http://app:8080/api/actuator/prometheus
+    # - Prometheus container uses Docker network to connect to app container
+    static_configs:
+      - targets: ['app:8080']
+
+    # ------- RELABEL CONFIGS -------
+    # Advanced feature: Modify metric labels before storing
+    # This example adds an 'instance' label from the target address
+    # Use cases:
+    # - Rename labels for consistency
+    # - Drop metrics you don't need (reduce storage)
+    # - Add custom metadata from target address
+    # - Group metrics by datacenter/zone/service
+    relabel_configs:
+      # Copy the target address (e.g., 'app:8080') to 'instance' label
+      - source_labels: [__address__]    # Get the target address (app:8080)
+        target_label: instance          # Add it as the 'instance' label
+      # This makes it easy in Grafana to see which server/instance a metric came from
+
+# ============================================================================
+# ALERT RULES
+# ============================================================================
+# Files containing alert rule definitions that Prometheus evaluates
+# Each rule specifies:
+# - PromQL condition to check (e.g., "error_rate > 5%")
+# - Duration threshold (how long condition must persist before alerting)
+# - Labels (severity, service, etc.)
+# - Annotations (human-readable alert description)
+# ============================================================================
+
+rule_files:
+  # Load alert definitions from alerts.yml
+  # This file contains 8 predefined alerts:
+  #
+  # CRITICAL ALERTS (page on-call engineer):
+  # - ApplicationDown: App not responding (> 1 minute)
+  # - HighErrorRate: > 5% of requests are errors (> 5 minutes)
+  #
+  # WARNING ALERTS (investigate within 15 minutes):
+  # - HighResponseTime: P95 response time > 1 second (> 5 minutes)
+  # - DatabaseConnectionPoolLow: < 2 connections available (> 2 minutes)
+  # - HighMemoryUsage: JVM memory > 90% (> 5 minutes)
+  # - HighCPUUsage: CPU > 80% (> 5 minutes)
+  # - DiskSpaceRunningOut: < 10% disk space (> 5 minutes)
+  #
+  # Prometheus evaluates all rules every evaluation_interval (15 seconds)
+  - 'alerts.yml'
+
+# ============================================================================
+# ALERTING CONFIGURATION
+# ============================================================================
+# Tells Prometheus where to SEND alerts when alert rules trigger
+# Currently configured to send nowhere (for demo purposes)
+# In production, you'd configure Alertmanager here
+# ============================================================================
+
+alerting:
+  # List of Alertmanager servers that receive alerts from Prometheus
+  # Alertmanager is responsible for:
+  # - Deduplicating alerts (avoid duplicate notifications)
+  # - Routing alerts to right team (on-call rotation)
+  # - Sending notifications (email, Slack, PagerDuty, etc.)
+  # - Grouping related alerts together
+  alertmanagers:
+    # Currently empty: no Alertmanager configured
+    # To configure: add Alertmanager URLs like:
+    # - targets: ['alertmanager:9093']
+    - static_configs:
+        - targets: []

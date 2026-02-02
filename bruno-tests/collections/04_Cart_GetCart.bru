@@ -1,0 +1,32 @@
+meta {
+  name: Get Shopping Cart
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/{{apiVersion}}/shopping-cart
+  auth: basic
+}
+
+auth:basic {
+  username: {{username}}
+  password: {{password}}
+}
+
+tests {
+  test("Get cart successful", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Cart structure valid", function() {
+    expect(res.body).to.have.property("cartId");
+    expect(res.body).to.have.property("items");
+    expect(res.body).to.have.property("itemCount");
+    expect(res.body).to.have.property("totalPrice");
+  });
+
+  test("Items array exists", function() {
+    expect(res.body.items).to.be.an("array");
+  });
+}

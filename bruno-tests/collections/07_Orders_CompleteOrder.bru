@@ -1,0 +1,30 @@
+meta {
+  name: Complete Order (Admin)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/{{apiVersion}}/orders/{{orderId}}/complete
+  auth: basic
+}
+
+auth:basic {
+  username: {{adminUsername}}
+  password: {{adminPassword}}
+}
+
+tests {
+  test("Order completed", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Order status changed to COMPLETED", function() {
+    expect(res.body.status).to.equal("COMPLETED");
+  });
+
+  test("Order structure valid after completion", function() {
+    expect(res.body).to.have.property("id");
+    expect(res.body).to.have.property("status");
+  });
+}

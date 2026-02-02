@@ -1,0 +1,31 @@
+meta {
+  name: Add Item to Cart
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/{{apiVersion}}/shopping-cart/items?bookIsbn={{bookIsbn}}&quantity=1
+  auth: basic
+}
+
+auth:basic {
+  username: {{username}}
+  password: {{password}}
+}
+
+tests {
+  test("Item added to cart", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Cart has items", function() {
+    expect(res.body.itemCount).to.be.at.least(1);
+  });
+
+  test("Cart structure valid", function() {
+    expect(res.body).to.have.property("cartId");
+    expect(res.body).to.have.property("items");
+    expect(res.body).to.have.property("totalPrice");
+  });
+}

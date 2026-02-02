@@ -1,0 +1,33 @@
+version: 2
+updates:
+  # Enable version updates for Java/Gradle dependencies
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "03:00"
+    open-pull-requests-limit: 10
+    reviewers:
+      - "stephenmudehwe"
+    labels:
+      - "dependencies"
+      - "gradle"
+    commit-message:
+      prefix: "build:"
+      include: "scope"
+
+  # Enable version updates for GitHub Actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "04:00"
+    reviewers:
+      - "stephenmudehwe"
+    labels:
+      - "ci"
+      - "github-actions"
+    commit-message:
+      prefix: "ci:"
