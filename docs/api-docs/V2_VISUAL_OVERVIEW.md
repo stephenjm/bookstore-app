@@ -348,7 +348,7 @@ Total Lines of Code: ~2,500+ (excluding tests & docs)
 ## Next Action: Deploy
 
 ```bash
-cd /Users/stephenmudehwe/Downloads/starter
+cd .
 
 # Build
 ./gradlew clean build

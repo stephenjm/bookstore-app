@@ -85,7 +85,7 @@ BUILD SUCCESSFUL
 
 ### Run Unit Tests (Default)
 ```bash
-cd /Users/stephenmudehwe/Downloads/starter
+cd .
 ./gradlew clean test
 ```
 

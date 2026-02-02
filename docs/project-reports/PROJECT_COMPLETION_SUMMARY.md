@@ -232,7 +232,7 @@ A complete **Spring Boot Bookstore REST API V2** with:
 ### Development Setup
 ```bash
 # Clone repository
-cd /Users/stephenmudehwe/Downloads/starter
+cd .
 
 # Run application
 ./gradlew bootRun
@@ -356,7 +356,7 @@ docker run -p 9090:9090 bookstore:latest
 
 ## FILES LOCATION
 
-All files are in: `/Users/stephenmudehwe/Downloads/starter/`
+All files are in: `./`
 
 **Key Files:**
 - Source code: `src/main/java/...`

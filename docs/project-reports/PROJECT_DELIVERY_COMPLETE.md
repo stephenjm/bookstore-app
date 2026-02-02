@@ -306,7 +306,7 @@ Total                           - 88 tests PASSING ✅
 
 ### Development
 ```bash
-cd /Users/stephenmudehwe/Downloads/starter
+cd .
 ./gradlew bootRun
 # API available at http://localhost:9090
 ```

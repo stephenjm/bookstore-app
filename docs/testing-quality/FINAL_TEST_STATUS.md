@@ -207,7 +207,7 @@ try {
 ## READY TO RUN FINAL TESTS
 
 ```bash
-cd /Users/stephenmudehwe/Downloads/starter
+cd .
 ./gradlew clean test
 ```
 
