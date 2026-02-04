@@ -7,6 +7,7 @@
 - 📚 [API Endpoints](#-v2-api-endpoints) - See what you can do
 - 🏗️ [Architecture](#concurrency--caching-strategy) - Understand how it works
 - 📊 [Monitoring](#-monitoring--observability-phase-2) - Production visibility (NEW - Phase 2)
+- 🔧 [CI/CD with Jenkins](#-cicd-with-jenkins-new) - Automated builds and deployments (NEW)
 
 **Need detailed documentation?** See:
 - `⭐ PRIMARY DOCS` (at root level)
@@ -14,6 +15,7 @@
   - `PROJECT_STATUS.md` - Current project status and phases (updated Feb 2, 2026)
   - `MASTER_IMPLEMENTATION_CHECKLIST.md` - Completion checklist (Phases 1-4 complete, 5-6 pending)
   - `HOW_TO_WORK_WITH_AI_DEVELOPERS.md` - Best practices guide
+  - `JENKINS_SETUP.md` ⭐ NEW - CI/CD pipeline setup and configuration
 
 - **Monitoring & Operations (NEW - Phase 2)** → `/monitoring/` - Prometheus/Grafana guides
   - `PROMETHEUS_GRAFANA_ONBOARDING.md` ⭐ START HERE - Complete beginner guide
@@ -44,45 +46,46 @@ docker compose up --build
 docker-compose -f docker-compose-monitoring.yml up --build
 ```
 
-### 2. Access the API
-- **API URL:** `http://localhost:8081`
+### 3. Access Services
+- **API URL:** `http://localhost:9090` (note: port changed from 8081 to 9090)
+- **Jenkins:** `http://localhost:8080` (NEW - CI/CD automation)
 - **Admin:** `admin` / `adminpass`
 - **User:** `user` / `userpass`
 
-### 3. Access Monitoring Stack (NEW - Phase 2)
-- **Prometheus:** `http://localhost:9090` - Metrics & alerts
+### 4. Access Monitoring Stack (NEW - Phase 2)
+- **Prometheus:** `http://localhost:9090` - Metrics & alerts (if using monitoring compose)
 - **Grafana:** `http://localhost:3000` - Dashboards (admin/admin)
-- **App Health:** `http://localhost:8081/actuator/health` - Application health check
-- **App Metrics:** `http://localhost:8081/actuator/prometheus` - Prometheus format metrics
+- **App Health:** `http://localhost:9090/actuator/health` - Application health check
+- **App Metrics:** `http://localhost:9090/actuator/prometheus` - Prometheus format metrics
 
-### 4. Try V2 Endpoints
+### 5. Try V2 Endpoints
 ```bash
 # Get book with inventory
-curl -u user:userpass http://localhost:8081/v2/books/9780306406157
+curl -u user:userpass http://localhost:9090/v2/books/9780306406157
 
 # Add to shopping cart
 curl -u user:userpass -X POST \
-  "http://localhost:8081/v2/shopping-cart/items?bookIsbn=9780306406157&quantity=2"
+  "http://localhost:9090/v2/shopping-cart/items?bookIsbn=9780306406157&quantity=2"
 
 # Place an order
-curl -u user:userpass -X POST http://localhost:8081/v2/orders \
+curl -u user:userpass -X POST http://localhost:9090/v2/orders \
   -H "Content-Type: application/json" \
   -d '{"items":[{"bookIsbn":"9780306406157","quantity":1}]}'
 
 # View your orders
-curl -u user:userpass "http://localhost:8081/v2/orders?page=0&size=10"
+curl -u user:userpass "http://localhost:9090/v2/orders?page=0&size=10"
 ```
 
-### 5. Verify Monitoring Stack (NEW - Phase 2)
+### 6. Verify Monitoring Stack (NEW - Phase 2)
 ```bash
-# Run health check script
+# Run health check script (if using monitoring compose)
 ./scripts/health-check-monitoring.sh
 
 # View app metrics in Prometheus format
-curl http://localhost:8081/actuator/prometheus
+curl http://localhost:9090/actuator/prometheus
 ```
 
-### 6. Run Tests
+### 7. Run Tests
 ```bash
 ./gradlew test
 ```
@@ -123,6 +126,50 @@ curl http://localhost:8081/actuator/prometheus
 Follow: /monitoring/SAMPLE_DASHBOARD_IMPORT_GUIDE.md
 File: /monitoring/grafana/sample-dashboard-system-health.json
 ```
+
+---
+
+## 🔧 CI/CD with Jenkins (NEW)
+
+✨ **Jenkins CI/CD Pipeline Setup:**
+- **Automated Builds:** Gradle-based build and test automation
+- **Docker Deployment:** Build and deploy Docker containers
+- **Health Checks:** Automated validation of deployments
+- **Docker-in-Docker:** Jenkins can build and manage containers
+
+**Quick Setup:**
+```bash
+# Start all services including Jenkins
+docker compose up -d --build
+
+# Access Jenkins
+open http://localhost:8080
+
+# Jenkins includes:
+# - Docker CLI (v27.0.3) pre-installed
+# - Access to Docker socket for container management
+# - Persistent volume for job configurations
+```
+
+**Pipeline Stages:**
+1. **Checkout** - Pull latest code
+2. **Build** - Compile with Gradle
+3. **Test** - Run unit tests
+4. **Build Docker Image** - Create container image
+5. **Deploy** - Deploy to Docker
+6. **Health Check** - Verify deployment
+
+**Key Documentation:**
+- **Setup Guide:** `JENKINS_SETUP.md` ⭐ START HERE - Complete Jenkins setup
+- **Jenkinsfile:** Pipeline definition with all stages
+- **Custom Image:** `jenkins.Dockerfile` - Jenkins with Docker CLI
+
+**For detailed Jenkins setup and usage:**
+See `JENKINS_SETUP.md` for:
+- Pipeline creation
+- Job configuration
+- Troubleshooting
+- Advanced customization
 
 ---
 
