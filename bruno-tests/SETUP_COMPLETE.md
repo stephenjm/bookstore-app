@@ -189,7 +189,7 @@ Time: ~2-5 seconds
 ## 🔧 Key Features
 
 ### ✅ Environment-Based Testing
-- **Local:** Development on localhost:9090
+- **Local:** Development on localhost:7100
 - **Dev:** Development deployment
 - **Prod:** Production (read-only recommended)
 

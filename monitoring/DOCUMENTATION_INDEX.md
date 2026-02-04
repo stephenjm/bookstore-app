@@ -87,8 +87,8 @@ Monitoring Documentation
 ### **Day 1: Understanding the Stack (1 hour)**
 1. Read `PROMETHEUS_GRAFANA_ONBOARDING.md` - Architecture section (10 min)
 2. Run quick start verification commands (5 min)
-3. Explore Prometheus UI at http://localhost:9090 (10 min)
-4. Explore Grafana UI at http://localhost:3000 (15 min)
+3. Explore Prometheus UI at http://localhost:7200 (10 min)
+4. Explore Grafana UI at http://localhost:7300 (15 min)
 5. Review existing dashboards (20 min)
 
 ### **Day 2: Learning Configuration (1-2 hours)**

@@ -92,7 +92,7 @@ docker compose up --build
 ✅ DataInitializer creates admin and user accounts
 ✅ DataInitializer seeds 2 books with 10 stock each
 ✅ CacheConfig bean registered (Caffeine cache)
-✅ Application starts on port 9090
+✅ Application starts on port 7100
 ```
 
 ---
@@ -102,28 +102,28 @@ docker compose up --build
 ### 1. Service Health Check
 ```bash
 # Check app is running
-curl http://localhost:9090/actuator/health
+curl http://localhost:7100/actuator/health
 # Expected: {"status":"UP"}
 ```
 
 ### 2. Authentication Check
 ```bash
 # Test login endpoint
-curl -u admin:adminpass -X POST http://localhost:9090/auth/login
+curl -u admin:adminpass -X POST http://localhost:7100/auth/login
 # Expected: HTTP 200 OK
 ```
 
 ### 3. V1 API Check (Backward Compatibility)
 ```bash
 # List books (V1 endpoint)
-curl http://localhost:9090/books
+curl http://localhost:7100/books
 # Expected: HTTP 200 with paged response
 ```
 
 ### 4. V2 Books Endpoint
 ```bash
 # Get book with inventory (V2 endpoint)
-curl -u user:userpass http://localhost:9090/v2/books/9780306406157
+curl -u user:userpass http://localhost:7100/v2/books/9780306406157
 # Expected: 200 with availableQuantity=10
 ```
 
@@ -131,42 +131,42 @@ curl -u user:userpass http://localhost:9090/v2/books/9780306406157
 ```bash
 # Add item to cart
 curl -u user:userpass -X POST \
-  "http://localhost:9090/v2/shopping-cart/items?bookIsbn=9780306406157&quantity=2"
+  "http://localhost:7100/v2/shopping-cart/items?bookIsbn=9780306406157&quantity=2"
 # Expected: 200 with updated cart
 
 # View cart
-curl -u user:userpass http://localhost:9090/v2/shopping-cart
+curl -u user:userpass http://localhost:7100/v2/shopping-cart
 # Expected: 200 with 1 item, quantity=2
 ```
 
 ### 6. Order Creation Test
 ```bash
 # Create order (atomic test)
-curl -u user:userpass -X POST http://localhost:9090/v2/orders \
+curl -u user:userpass -X POST http://localhost:7100/v2/orders \
   -H "Content-Type: application/json" \
   -d '{"items":[{"bookIsbn":"9780306406157","quantity":1}]}'
 # Expected: 201 Created with order details
 
 # Check inventory was decremented
-curl -u user:userpass http://localhost:9090/v2/books/9780306406157
+curl -u user:userpass http://localhost:7100/v2/books/9780306406157
 # Expected: availableQuantity=9 (was 10, now 9)
 ```
 
 ### 7. Order List Test
 ```bash
 # Get user orders
-curl -u user:userpass "http://localhost:9090/v2/orders?page=0&size=10"
+curl -u user:userpass "http://localhost:7100/v2/orders?page=0&size=10"
 # Expected: 200 with order created above
 ```
 
 ### 8. Admin Operations Test
 ```bash
 # Complete order (admin only)
-curl -u admin:adminpass -X POST http://localhost:9090/v2/orders/1/complete
+curl -u admin:adminpass -X POST http://localhost:7100/v2/orders/1/complete
 # Expected: 200 with status=COMPLETED
 
 # Cancel order (should fail on completed order)
-curl -u user:userpass -X POST http://localhost:9090/v2/orders/1/cancel
+curl -u user:userpass -X POST http://localhost:7100/v2/orders/1/cancel
 # Expected: 400 "Cannot cancel completed orders"
 ```
 
@@ -184,13 +184,13 @@ docker compose logs app | grep -i "CacheEvict"
 ### 10. Error Handling Test
 ```bash
 # Try to order with insufficient inventory
-curl -u user:userpass -X POST http://localhost:9090/v2/orders \
+curl -u user:userpass -X POST http://localhost:7100/v2/orders \
   -H "Content-Type: application/json" \
   -d '{"items":[{"bookIsbn":"9780306406157","quantity":100}]}'
 # Expected: 400 "Insufficient inventory"
 
 # Try to order non-existent book
-curl -u user:userpass -X POST http://localhost:9090/v2/orders \
+curl -u user:userpass -X POST http://localhost:7100/v2/orders \
   -H "Content-Type: application/json" \
   -d '{"items":[{"bookIsbn":"9999999999999","quantity":1}]}'
 # Expected: 404 "Book not found"
@@ -235,9 +235,9 @@ Expected output: 2 rows with 10 quantity each
 ### Cache Hit Ratio
 ```bash
 # Monitor cache behavior (should see 99% cache hits on repeated reads)
-curl -u user:userpass http://localhost:9090/v2/books/9780306406157
-curl -u user:userpass http://localhost:9090/v2/books/9780306406157
-curl -u user:userpass http://localhost:9090/v2/books/9780306406157
+curl -u user:userpass http://localhost:7100/v2/books/9780306406157
+curl -u user:userpass http://localhost:7100/v2/books/9780306406157
+curl -u user:userpass http://localhost:7100/v2/books/9780306406157
 # Check logs for "cache hit" message
 ```
 
@@ -250,12 +250,12 @@ curl -u user:userpass http://localhost:9090/v2/books/9780306406157
 ```bash
 # Simulate 2 concurrent orders for same book
 Terminal 1:
-curl -u user1:userpass -X POST http://localhost:9090/v2/orders \
+curl -u user1:userpass -X POST http://localhost:7100/v2/orders \
   -H "Content-Type: application/json" \
   -d '{"items":[{"bookIsbn":"9783161484100","quantity":10}]}'
 
 Terminal 2 (simultaneous):
-curl -u user2:userpass -X POST http://localhost:9090/v2/orders \
+curl -u user2:userpass -X POST http://localhost:7100/v2/orders \
   -H "Content-Type: application/json" \
   -d '{"items":[{"bookIsbn":"9783161484100","quantity":10}]}'
 

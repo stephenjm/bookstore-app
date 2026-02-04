@@ -203,7 +203,7 @@ docker build -t bookstore:latest .
 ### 4. Deploy Application
 ```bash
 # Choose your deployment method (Docker, Kubernetes, etc.)
-docker run -p 9090:9090 bookstore:latest
+docker run -p 9090:7100 bookstore:latest
 ```
 
 ---

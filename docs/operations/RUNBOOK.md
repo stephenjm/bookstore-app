@@ -127,7 +127,7 @@ com.mysql.cj.jdbc.exceptions.CommunicationsException: Communications link failur
 
 ### Check Application Health
 ```bash
-curl http://localhost:8080/actuator/health | jq .
+curl http://localhost:7100/actuator/health | jq .
 ```
 
 ### Check Database

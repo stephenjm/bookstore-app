@@ -162,11 +162,11 @@ docker compose down -v
 docker compose up --build
 
 # 3. Verify
-curl -u user:userpass http://localhost:9090/v2/books/9780306406157
+curl -u user:userpass http://localhost:7100/v2/books/9780306406157
 ```
 
 ### Expected Results
-- ✅ App starts on port 9090
+- ✅ App starts on port 7100
 - ✅ MySQL migrations run (V1, V2, V3)
 - ✅ Seeded data created (2 books with inventory)
 - ✅ V2 endpoints accessible

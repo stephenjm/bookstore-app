@@ -203,7 +203,7 @@ A complete **Spring Boot Bookstore REST API V2** with:
 1. **Docker** (Recommended)
    ```bash
    docker build -t bookstore:latest .
-   docker run -p 9090:9090 -e MYSQL_HOST=mysql-db bookstore:latest
+   docker run -p 9090:7100 -e MYSQL_HOST=mysql-db bookstore:latest
    ```
 
 2. **Kubernetes**
@@ -237,7 +237,7 @@ cd .
 # Run application
 ./gradlew bootRun
 
-# Application runs on http://localhost:9090
+# Application runs on http://localhost:7100
 ```
 
 ### Run Tests
@@ -258,7 +258,7 @@ cd .
 docker build -t bookstore:latest .
 
 # Run container
-docker run -p 9090:9090 bookstore:latest
+docker run -p 9090:7100 bookstore:latest
 ```
 
 ---
@@ -336,7 +336,7 @@ docker run -p 9090:9090 bookstore:latest
 ### Immediate
 1. ✅ Run `./gradlew clean test` to verify all tests pass
 2. ✅ Build Docker image: `docker build -t bookstore:latest .`
-3. ✅ Test locally: `docker run -p 9090:9090 bookstore:latest`
+3. ✅ Test locally: `docker run -p 9090:7100 bookstore:latest`
 
 ### Short Term
 1. Commit code to Git: `git add . && git commit -m "Bookstore V2 API - Complete"`
@@ -402,7 +402,7 @@ Your **Bookstore V2 REST API** is now:
 ## DEPLOYMENT COMMAND
 
 ```bash
-./gradlew clean test && docker build -t bookstore:latest . && docker run -p 9090:9090 bookstore:latest
+./gradlew clean test && docker build -t bookstore:latest . && docker run -p 9090:7100 bookstore:latest
 ```
 
 ---

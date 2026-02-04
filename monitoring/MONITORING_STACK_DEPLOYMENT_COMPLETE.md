@@ -16,9 +16,9 @@ Your monitoring stack is now fully deployed and operational!
 
 | Service | Port | Status | URL |
 |---------|------|--------|-----|
-| Application | 8081 | ✅ UP | http://localhost:8081 |
-| Prometheus | 9090 | ✅ UP | http://localhost:9090 |
-| Grafana | 3000 | ✅ UP | http://localhost:3000 |
+| Application | 8081 | ✅ UP | http://localhost:7100 |
+| Prometheus | 9090 | ✅ UP | http://localhost:7200 |
+| Grafana | 3000 | ✅ UP | http://localhost:7300 |
 | MySQL | 3306 | ✅ UP | localhost:3306 |
 
 ---
@@ -33,13 +33,13 @@ Your monitoring stack is now fully deployed and operational!
 - 15-day data retention
 
 ✅ **Application**
-- Running on port 8081
+- Running on port 7100
 - Metrics endpoint active (/actuator/prometheus)
 - Health checks available
 - Distributed tracing enabled
 
 ✅ **Grafana**
-- Accessible on port 3000
+- Accessible on port 7300
 - Prometheus data source configured
 - Ready for dashboard creation
 
@@ -55,7 +55,7 @@ Your monitoring stack is now fully deployed and operational!
 ### **Step 1: Access Grafana Dashboard**
 
 ```bash
-open http://localhost:3000
+open http://localhost:7300
 # Login: admin/admin
 ```
 
@@ -132,13 +132,13 @@ Your application is now collecting these metrics:
 
 ```bash
 # Check if app is up
-curl 'http://localhost:9090/api/v1/query?query=up{job="bookstore-app"}'
+curl 'http://localhost:7200/api/v1/query?query=up{job="bookstore-app"}'
 
 # Request rate
-curl 'http://localhost:9090/api/v1/query?query=sum(rate(http_server_requests_seconds_count%5B5m%5D))'
+curl 'http://localhost:7200/api/v1/query?query=sum(rate(http_server_requests_seconds_count%5B5m%5D))'
 
 # Error rate
-curl 'http://localhost:9090/api/v1/query?query=sum(rate(http_server_requests_seconds_count{status=%225..%22}%5B5m%5D))%20/%20sum(rate(http_server_requests_seconds_count%5B5m%5D))'
+curl 'http://localhost:7200/api/v1/query?query=sum(rate(http_server_requests_seconds_count{status=%225..%22}%5B5m%5D))%20/%20sum(rate(http_server_requests_seconds_count%5B5m%5D))'
 ```
 
 ### **Generate Traffic to See Metrics**
@@ -146,7 +146,7 @@ curl 'http://localhost:9090/api/v1/query?query=sum(rate(http_server_requests_sec
 ```bash
 # Make some requests to generate metrics
 for i in {1..10}; do
-  curl http://localhost:8081/actuator/health
+  curl http://localhost:7100/actuator/health
 done
 
 # View in Prometheus or Grafana
@@ -235,9 +235,9 @@ You now have:
 ## 🎉 Your Monitoring Stack is Ready!
 
 **Access Points:**
-- Grafana: http://localhost:3000 (admin/admin)
-- Prometheus: http://localhost:9090
-- Application: http://localhost:8081
+- Grafana: http://localhost:7300 (admin/admin)
+- Prometheus: http://localhost:7200
+- Application: http://localhost:7100
 
 **Next:** Create Grafana dashboards and then move to Week 2 (Security Implementation)
 

@@ -21,7 +21,7 @@ The Bookstore application is not responding to health checks for more than 1 min
 **Step 1: Verify the Alert (1 minute)**
 ```bash
 # Check if app is actually down
-curl -v http://localhost:8081/actuator/health
+curl -v http://localhost:7100/actuator/health
 
 # If connection refused or timeout, app is down
 # If returns JSON response, check status field
@@ -61,7 +61,7 @@ docker-compose -f docker-compose-monitoring.yml restart bookstore-app
 sleep 30
 
 # Verify it's back
-curl http://localhost:8081/actuator/health
+curl http://localhost:7100/actuator/health
 ```
 
 **Step 5: If Still Down - Escalate (5+ minutes)**
@@ -75,7 +75,7 @@ curl http://localhost:8081/actuator/health
 #### **Root Causes to Check**
 1. **Database connection failed** → Check MySQL is running and accessible
 2. **Memory exhausted** → Check JVM heap memory usage
-3. **Port conflict** → Check nothing else is using port 8080
+3. **Port conflict** → Check nothing else is using port 7000
 4. **Dependency issue** → Check all services are running
 5. **Code bug** → Check application logs for exceptions
 
@@ -101,7 +101,7 @@ More than 5% of HTTP requests are returning 5xx (server) errors for the past 5 m
 **Step 1: Verify the Alert (1 minute)**
 ```bash
 # Check error rate in Prometheus
-# Visit: http://localhost:9090/graph
+# Visit: http://localhost:7200/graph
 # Query: sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m]))
 # Should show value > 0.05 (>5%)
 ```
@@ -190,7 +190,7 @@ docker-compose -f docker-compose-monitoring.yml restart bookstore-app
 **Step 1: Verify the Alert (2 minutes)**
 ```bash
 # Check current P95 latency in Prometheus
-# Visit: http://localhost:9090/graph
+# Visit: http://localhost:7200/graph
 # Query: histogram_quantile(0.95, rate(http_server_requests_seconds_bucket[5m]))
 # Should show value > 1.0 seconds
 ```
@@ -267,7 +267,7 @@ Fewer than 2 database connections are available in the connection pool. If this 
 **Step 1: Verify the Alert (2 minutes)**
 ```bash
 # Check available connections in Prometheus
-# Visit: http://localhost:9090/graph
+# Visit: http://localhost:7200/graph
 # Query: hikaricp_connections_available
 # Should show value < 2
 ```

@@ -1,7 +1,7 @@
 # Bruno E2E Testing - Quick Start Guide
 
 **Time to complete:** 5 minutes  
-**Prerequisites:** Spring Boot application running on port 9090
+**Prerequisites:** Spring Boot application running on port 7100
 
 ---
 
@@ -61,7 +61,7 @@ Edit `bruno-tests/environments/local.json`:
 
 ```json
 {
-  "baseUrl": "http://localhost:9090",
+  "baseUrl": "http://localhost:7100",
   "username": "your-username",
   "password": "your-password"
 }
@@ -114,7 +114,7 @@ All tests should show:
 ```
 
 If any test fails:
-1. Check application is running: `curl http://localhost:9090/`
+1. Check application is running: `curl http://localhost:7100/`
 2. Check credentials in environment config
 3. Check test data exists in database
 

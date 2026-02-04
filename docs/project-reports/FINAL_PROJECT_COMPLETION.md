@@ -204,7 +204,7 @@ Code Coverage:
 ```
 Option 1: Docker (Recommended)
   docker build -t bookstore:latest .
-  docker run -p 9090:9090 bookstore:latest
+  docker run -p 9090:7100 bookstore:latest
 
 Option 2: Kubernetes
   kubectl apply -f deployment.yaml

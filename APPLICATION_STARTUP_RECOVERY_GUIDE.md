@@ -81,7 +81,7 @@ cp src/main/resources/application.properties src/main/resources/application.prop
 # Create H2 version
 cat > src/main/resources/application.properties << 'EOF'
 spring.application.name=starter
-server.port=9090
+server.port=7100
 
 # Use H2 in-memory database (no MySQL needed)
 spring.datasource.url=jdbc:h2:mem:bookstore
@@ -111,7 +111,7 @@ EOF
 
 #### Step 3: Access H2 console (optional)
 ```
-http://localhost:9090/h2-console
+http://localhost:7100/h2-console
 JDBC URL: jdbc:h2:mem:bookstore
 User: sa
 Password: (leave blank)
@@ -125,8 +125,8 @@ After starting the application, verify:
 
 - [ ] See "Started StarterApplication" message
 - [ ] No error messages in logs
-- [ ] Application accessible at http://localhost:9090
-- [ ] Can call API: `curl http://localhost:9090/books` (returns 401 Unauthorized - expected)
+- [ ] Application accessible at http://localhost:7100
+- [ ] Can call API: `curl http://localhost:7100/books` (returns 401 Unauthorized - expected)
 
 ---
 
@@ -192,10 +192,10 @@ mysql> QUIT;
 
 ```bash
 # Check application health
-curl http://localhost:9090/actuator/health
+curl http://localhost:7100/actuator/health
 
 # Try logging in
-curl -X POST http://localhost:9090/auth/login \
+curl -X POST http://localhost:7100/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"user","password":"userpass"}' \
   -u user:userpass

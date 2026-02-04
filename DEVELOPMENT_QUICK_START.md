@@ -23,7 +23,7 @@ This will:
 2. ✅ Start MySQL container
 3. ✅ Wait for MySQL to be ready
 4. ✅ Build application
-5. ✅ Start Spring Boot on port 9090
+5. ✅ Start Spring Boot on port 7100
 
 ### Option 2: Manual Steps
 
@@ -65,7 +65,7 @@ You should see:
 
 ```bash
 # In another terminal
-curl http://localhost:9090/actuator/health
+curl http://localhost:7100/actuator/health
 # Expected response: {"status":"UP"}
 ```
 
@@ -75,7 +75,7 @@ curl http://localhost:9090/actuator/health
 
 ### Login Test
 ```bash
-curl -X POST http://localhost:9090/auth/login \
+curl -X POST http://localhost:7100/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"user","password":"userpass"}' \
   -u user:userpass
@@ -278,7 +278,7 @@ Ready to develop! Run:
 ./start-dev.sh
 ```
 
-And your application will be running on `http://localhost:9090`
+And your application will be running on `http://localhost:7100`
 
 ---
 

@@ -73,7 +73,7 @@ jobs:
       - name: Wait for application startup
         run: |
           for i in {1..30}; do
-            curl -s http://localhost:9090/actuator/health && break
+            curl -s http://localhost:7100/actuator/health && break
             echo "Waiting for app to start... ($i/30)"
             sleep 2
           done
@@ -147,7 +147,7 @@ e2e-tests:
     # Wait for startup
     - |
       for i in {1..30}; do
-        curl -s http://localhost:9090/actuator/health && break
+        curl -s http://localhost:7100/actuator/health && break
         echo "Waiting for app... ($i/30)"
         sleep 2
       done
@@ -213,7 +213,7 @@ pipeline {
                 sh '''
                     # Wait for app
                     for i in {1..30}; do
-                        curl -s http://localhost:9090/actuator/health && break
+                        curl -s http://localhost:7100/actuator/health && break
                         sleep 2
                     done
                     
@@ -271,7 +271,7 @@ RUN ./gradlew build -x test
 
 # Health check
 HEALTHCHECK --interval=5s --timeout=3s --start-period=20s --retries=3 \
-    CMD curl -f http://localhost:9090/actuator/health || exit 1
+    CMD curl -f http://localhost:7100/actuator/health || exit 1
 
 # Run tests
 CMD ["sh", "-c", "./gradlew bootRun & sleep 20 && bruno run ./bruno-tests --env local"]
@@ -325,7 +325,7 @@ services:
       SPRING_DATABASE_PRIMARY_USERNAME: root
       SPRING_DATABASE_PRIMARY_PASSWORD: root
     ports:
-      - "9090:9090"
+      - "7100:9090"
 ```
 
 Run with:
@@ -406,7 +406,7 @@ jobs:
       - name: Health Check
         run: |
           for i in {1..30}; do
-            curl -f http://localhost:9090/actuator/health && exit 0
+            curl -f http://localhost:7100/actuator/health && exit 0
             sleep 2
           done
           exit 1

@@ -293,10 +293,10 @@ Order Creation (atomic):
 Start Testing
 │
 ├─► Manual Testing (V2_QUICK_START.md)
-│   ├─ curl http://localhost:9090/v2/books/9780306406157
+│   ├─ curl http://localhost:7100/v2/books/9780306406157
 │   ├─ curl -X POST .../v2/shopping-cart/items
 │   ├─ curl -X POST .../v2/orders
-│   └─ curl http://localhost:9090/v2/orders
+│   └─ curl http://localhost:7100/v2/orders
 │
 ├─► Automated Testing
 │   ├─ ./gradlew test -Dtestcontainers.disable=true
@@ -358,7 +358,7 @@ docker compose down -v
 docker compose up --build
 
 # Test (in another terminal)
-curl -u user:userpass http://localhost:9090/v2/books/9780306406157
+curl -u user:userpass http://localhost:7100/v2/books/9780306406157
 ```
 
 🚀 **Ready to launch Phase 1 of V2 API!**

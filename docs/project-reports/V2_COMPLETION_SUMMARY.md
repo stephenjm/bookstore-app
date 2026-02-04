@@ -182,7 +182,7 @@ Flyway auto-applies on startup (dev profile seeds 2 books with 10 stock each)
 docker compose up --build
 
 # Login and test V2 endpoints
-curl -u user:userpass http://localhost:9090/v2/books/9780306406157
+curl -u user:userpass http://localhost:7100/v2/books/9780306406157
 ```
 
 See `V2_QUICK_START.md` for complete curl examples
@@ -230,15 +230,15 @@ docker compose down -v
 docker compose up --build
 
 # 3. Test
-curl -u user:userpass http://localhost:9090/v2/books/9780306406157
+curl -u user:userpass http://localhost:7100/v2/books/9780306406157
 
 # 4. Create Order
-curl -u user:userpass -X POST http://localhost:9090/v2/orders \
+curl -u user:userpass -X POST http://localhost:7100/v2/orders \
   -H "Content-Type: application/json" \
   -d '{"items":[{"bookIsbn":"9780306406157","quantity":1}]}'
 
 # 5. Check Orders
-curl -u user:userpass "http://localhost:9090/v2/orders?page=0&size=10"
+curl -u user:userpass "http://localhost:7100/v2/orders?page=0&size=10"
 ```
 
 **Expected Result:** Order created, inventory decremented, cart available for next purchase
