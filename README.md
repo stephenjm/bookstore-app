@@ -15,6 +15,12 @@
   - `MASTER_IMPLEMENTATION_CHECKLIST.md` - Completion checklist (Phases 1-4 complete, 5-6 pending)
   - `HOW_TO_WORK_WITH_AI_DEVELOPERS.md` - Best practices guide
 
+- **Security (NEW)** → `/docs/security/` - Security assessment and guidance 🔐
+  - `SECURITY_SUMMARY.md` ⭐ START HERE - Quick reference and status
+  - `SECURITY_ASSESSMENT_REPORT.md` - Detailed vulnerability analysis
+  - `SECURE_SDLC_GUIDE.md` - Secure development lifecycle framework
+  - `AI_SECURITY_GUIDANCE.md` - AI-assisted development best practices
+
 - **Monitoring & Operations (NEW - Phase 2)** → `/monitoring/` - Prometheus/Grafana guides
   - `PROMETHEUS_GRAFANA_ONBOARDING.md` ⭐ START HERE - Complete beginner guide
   - `QUICK_REFERENCE_CARD.md` - Daily operations reference (50+ copy-paste examples)
