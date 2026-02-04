@@ -69,7 +69,7 @@ Three valuable optional enhancements have been completed:
 
 **What it checks:**
 1. **Docker & Container Status** - All 4 services running and healthy
-2. **Network Connectivity** - All ports open (3306, 8080, 9090, 3000)
+2. **Network Connectivity** - All ports open (7400, 7000, 7200, 7300)
 3. **HTTP Endpoints** - Health checks and metrics endpoints responding
 4. **Prometheus Targets** - Metrics being scraped successfully
 5. **Prometheus Alerts** - Alert rules loaded correctly

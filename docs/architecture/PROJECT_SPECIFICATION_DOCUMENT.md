@@ -774,21 +774,21 @@ src/
 **Achievement:** Upgraded project from 8.5/10 to 9.5/10 enterprise grade
 
 #### 13.1.1 Monitoring Stack Deployed ✅
-- ✅ **Prometheus:** Metrics collection and storage (port 9090)
+- ✅ **Prometheus:** Metrics collection and storage (port 7100)
   - Scrape interval: 15 seconds
   - Data retention: 15 days
   - Target: Spring Boot application metrics via `/actuator/prometheus`
 
-- ✅ **Grafana:** Metrics visualization and dashboards (port 3000)
+- ✅ **Grafana:** Metrics visualization and dashboards (port 7300)
   - Data source: Prometheus (automatically configured)
   - Login: admin/admin (default)
   - Ready for custom dashboard creation
 
 - ✅ **Docker Compose Stack:** Full monitoring infrastructure
   - MySQL (port 3306)
-  - Spring Boot App (port 8081 - resolved port conflict)
-  - Prometheus (port 9090)
-  - Grafana (port 3000)
+  - Spring Boot App (port 7100 - resolved port conflict)
+  - Prometheus (port 7100)
+  - Grafana (port 7300)
   - Persistent volumes for data
 
 #### 13.1.2 Application Metrics Enabled ✅

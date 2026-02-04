@@ -1,7 +1,7 @@
 # API Documentation
 
 ## Base URL
-- Development: `http://localhost:8080`
+- Development: `http://localhost:7100`
 - Staging: `https://staging-api.bookstore.com`
 - Production: `https://api.bookstore.com`
 

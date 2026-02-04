@@ -177,10 +177,10 @@ After reading this documentation, verify:
 - [ ] Reviewed prometheus.yml comments (scraping configuration)
 - [ ] Reviewed alerts.yml comments (alert rules)
 - [ ] All 4 services running: `docker-compose -f docker-compose-monitoring.yml ps`
-- [ ] Metrics flowing: `curl http://localhost:8081/actuator/prometheus | head`
-- [ ] Prometheus scraping: Visit `http://localhost:9090/targets` (should show UP)
+- [ ] Metrics flowing: `curl http://localhost:7100/actuator/prometheus | head`
+- [ ] Prometheus scraping: Visit `http://localhost:7200/targets` (should show UP)
 - [ ] Grafana accessible: `http://localhost:3000` (login: admin/admin)
-- [ ] Alert rules loaded: `http://localhost:9090/alerts` (should show 7 alerts)
+- [ ] Alert rules loaded: `http://localhost:7200/alerts` (should show 7 alerts)
 
 ---
 

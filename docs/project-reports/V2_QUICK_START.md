@@ -26,13 +26,13 @@ Default credentials (dev profile):
 - Admin: `admin` / `adminpass`
 - User: `user` / `userpass`
 
-API runs on: `http://localhost:9090`
+API runs on: `http://localhost:7100`
 
 ### 3. Try V2 Endpoints
 
 #### List all Books with Inventory
 ```bash
-curl -u user:userpass http://localhost:9090/v2/books/9780306406157
+curl -u user:userpass http://localhost:7100/v2/books/9780306406157
 ```
 
 Response:
@@ -51,12 +51,12 @@ Response:
 #### Add Item to Shopping Cart
 ```bash
 curl -u user:userpass -X POST \
-  "http://localhost:9090/v2/shopping-cart/items?bookIsbn=9780306406157&quantity=2"
+  "http://localhost:7100/v2/shopping-cart/items?bookIsbn=9780306406157&quantity=2"
 ```
 
 #### View Shopping Cart
 ```bash
-curl -u user:userpass http://localhost:9090/v2/shopping-cart
+curl -u user:userpass http://localhost:7100/v2/shopping-cart
 ```
 
 Response:
@@ -79,7 +79,7 @@ Response:
 
 #### Place an Order
 ```bash
-curl -u user:userpass -X POST http://localhost:9090/v2/orders \
+curl -u user:userpass -X POST http://localhost:7100/v2/orders \
   -H "Content-Type: application/json" \
   -d '{
     "items": [
@@ -113,19 +113,19 @@ Response (201 Created):
 
 #### View Your Orders
 ```bash
-curl -u user:userpass "http://localhost:9090/v2/orders?page=0&size=10"
+curl -u user:userpass "http://localhost:7100/v2/orders?page=0&size=10"
 ```
 
 #### Complete an Order (Admin Only)
 ```bash
 curl -u admin:adminpass -X POST \
-  http://localhost:9090/v2/orders/1/complete
+  http://localhost:7100/v2/orders/1/complete
 ```
 
 #### Cancel an Order
 ```bash
 curl -u user:userpass -X POST \
-  http://localhost:9090/v2/orders/1/cancel
+  http://localhost:7100/v2/orders/1/cancel
 ```
 
 **Note:** Cancelling a PENDING order restores inventory!
@@ -139,7 +139,7 @@ curl -u user:userpass -X POST \
 ```bash
 # Simulate 100 concurrent reads (cache hits, <1ms each)
 for i in {1..100}; do
-  curl -s -u user:userpass http://localhost:9090/v2/books/9780306406157 &
+  curl -s -u user:userpass http://localhost:7100/v2/books/9780306406157 &
 done
 
 # All requests served from cache (2-hour TTL)
@@ -150,14 +150,14 @@ done
 
 ```bash
 # Admin updates inventory
-curl -u admin:adminpass -X PUT http://localhost:9090/books/9780306406157 \
+curl -u admin:adminpass -X PUT http://localhost:7100/books/9780306406157 \
   -H "Content-Type: application/json" \
   -d '{"title":"Sample Book 1","author":"Author A","publisher":"Publisher X"}'
 
 # Cache is automatically invalidated (@CacheEvict)
 
 # Next read fetches fresh data from DB
-curl -u user:userpass http://localhost:9090/v2/books/9780306406157
+curl -u user:userpass http://localhost:7100/v2/books/9780306406157
 ```
 
 ---

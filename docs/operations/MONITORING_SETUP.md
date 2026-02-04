@@ -9,20 +9,20 @@ docker-compose -f docker-compose-monitoring.yml up -d
 
 This will start:
 - ✅ MySQL (port 3306)
-- ✅ Spring Boot App (port 8080)
-- ✅ Prometheus (port 9090)
+- ✅ Spring Boot App (port 7100)
+- ✅ Prometheus (port 7100)
 - ✅ Grafana (port 3000)
 
 ### Verify Everything is Running
 ```bash
 # Check application health
-curl http://localhost:8080/actuator/health
+curl http://localhost:7100/actuator/health
 
 # Check Prometheus scraping
-curl http://localhost:9090/api/v1/targets
+curl http://localhost:7100/api/v1/targets
 
 # Access Grafana
-open http://localhost:3000
+open http://localhost:7300
 # Default: admin/admin
 ```
 
@@ -31,8 +31,8 @@ open http://localhost:3000
 ## Prometheus Setup
 
 ### Access Prometheus
-- URL: `http://localhost:9090`
-- Metrics endpoint: `http://localhost:8080/actuator/prometheus`
+- URL: `http://localhost:7100`
+- Metrics endpoint: `http://localhost:7100/actuator/prometheus`
 
 ### Key Metrics to Explore
 
@@ -83,7 +83,7 @@ jvm_memory_usage_percent
 ## Grafana Setup
 
 ### Initial Access
-1. Go to `http://localhost:3000`
+1. Go to `http://localhost:7300`
 2. Login: `admin` / `admin`
 3. Change password on first login
 
@@ -218,10 +218,10 @@ receivers:
 ### Daily Checks
 ```bash
 # Check Prometheus health
-curl http://localhost:9090/-/healthy
+curl http://localhost:7100/-/healthy
 
 # Check data ingestion
-curl http://localhost:9090/api/v1/query?query=up
+curl http://localhost:7100/api/v1/query?query=up
 
 # View Grafana logs
 docker logs bookstore-grafana
@@ -245,7 +245,7 @@ docker logs bookstore-grafana
 ### Prometheus not scraping metrics
 ```bash
 # Check targets
-curl http://localhost:9090/api/v1/targets
+curl http://localhost:7100/api/v1/targets
 
 # Check for configuration errors
 docker logs bookstore-prometheus

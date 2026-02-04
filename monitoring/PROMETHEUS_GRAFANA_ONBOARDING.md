@@ -136,7 +136,7 @@ docker-compose -f docker-compose-monitoring.yml ps
 
 ```bash
 # View raw metrics from your Spring Boot app
-curl http://localhost:8081/actuator/prometheus | head -30
+curl http://localhost:7100/actuator/prometheus | head -30
 
 # Expected output (sample):
 # # HELP http_server_requests_seconds_bucket HTTP request latency (seconds)
@@ -152,7 +152,7 @@ If you get `Connection refused`, the app isn't running. Check: `docker logs book
 
 ```bash
 # Open Prometheus web UI
-http://localhost:9090
+http://localhost:7200
 ```
 
 **In the UI:**
@@ -173,7 +173,7 @@ docker logs bookstore-prometheus
 ### **4. Query a Metric in Prometheus**
 
 ```
-http://localhost:9090/graph
+http://localhost:7200/graph
 ```
 
 **In the query box, type:**
@@ -198,7 +198,7 @@ hikaricp_connections_active
 ### **5. Access Grafana**
 
 ```
-http://localhost:3000
+http://localhost:7300
 Login: admin / admin (default)
 ```
 
@@ -266,10 +266,10 @@ management:
 
 ```bash
 # Test the metrics endpoint
-curl http://localhost:8081/actuator/prometheus
+curl http://localhost:7100/actuator/prometheus
 
 # Test the health endpoint
-curl http://localhost:8081/actuator/health
+curl http://localhost:7100/actuator/health
 
 # Both should return HTTP 200 with data
 ```
@@ -287,11 +287,11 @@ Your Spring Boot app has:
 - ✅ Micrometer dependency (collects metrics)
 - ✅ Actuator dependency (exposes metrics via HTTP)
 - ✅ Management configuration (enables actuator endpoints)
-- ✅ Metrics endpoint at: `http://localhost:8081/actuator/prometheus`
+- ✅ Metrics endpoint at: `http://localhost:7100/actuator/prometheus`
 
 **Verify:**
 ```bash
-curl http://localhost:8081/actuator/prometheus | wc -l
+curl http://localhost:7100/actuator/prometheus | wc -l
 # Should output a number > 100 (hundreds of metrics)
 ```
 
@@ -307,11 +307,11 @@ Prometheus is configured to:
 **Verify:**
 ```bash
 # Check Prometheus targets page
-http://localhost:9090/targets
+http://localhost:7200/targets
 # Status should be UP
 
 # Check alert rules loaded
-http://localhost:9090/alerts
+http://localhost:7200/alerts
 # Should see 8 alert rules
 ```
 
@@ -476,14 +476,14 @@ docker-compose -f docker-compose-monitoring.yml ps bookstore-app
 docker logs bookstore-app | tail -50
 
 # Test if metrics endpoint is accessible
-curl http://localhost:8081/actuator/prometheus
+curl http://localhost:7100/actuator/prometheus
 # Should return HTTP 200 with metric lines
 ```
 
 **Common fixes:**
 1. **App not started:** `docker-compose -f docker-compose-monitoring.yml up -d bookstore-app`
 2. **App crashed:** Check logs for error, fix issue, restart
-3. **Port wrong:** Verify app is on port 8080 in container (mapped to 8081 on host)
+3. **Port wrong:** Verify app is on port 8080 in container (mapped to 7100 on host)
 4. **Endpoint missing:** Verify `/actuator/prometheus` returns data (check build.gradle has dependencies)
 
 ---
@@ -497,7 +497,7 @@ Grafana queries Prometheus but gets no data back.
 ```bash
 # 1. Wait 30 seconds (Prometheus needs time to collect data)
 # 2. Open Prometheus UI
-http://localhost:9090/graph
+http://localhost:7200/graph
 
 # 3. Test simple query
 up{job="bookstore-app"}
@@ -524,7 +524,7 @@ Alerts defined in `alerts.yml` aren't loaded by Prometheus.
 **Diagnosis:**
 ```bash
 # Check Prometheus loaded alerts
-http://localhost:9090/alerts
+http://localhost:7200/alerts
 # Should list 8 alerts
 
 # Validate alerts.yml YAML syntax
@@ -551,14 +551,14 @@ Grafana tried to query Prometheus but connection failed.
 **Diagnosis:**
 ```bash
 # Open Grafana Configuration → Data Sources
-http://localhost:3000/datasources
+http://localhost:7300/datasources
 
 # Click Prometheus data source
 # Click "Test" button
 # Should show "Data source is working"
 
 # Check Prometheus is accessible
-curl http://localhost:9090/-/healthy
+curl http://localhost:7200/-/healthy
 # Should return HTTP 200
 ```
 
@@ -573,13 +573,13 @@ curl http://localhost:9090/-/healthy
 
 Before creating dashboards, verify all components:
 
-- [ ] **App is running:** `curl http://localhost:8081/actuator/health` returns 200
-- [ ] **Metrics endpoint works:** `curl http://localhost:8081/actuator/prometheus | wc -l` returns > 100
-- [ ] **Prometheus scraping:** `http://localhost:9090/targets` shows bookstore-app as UP
-- [ ] **Prometheus has data:** `http://localhost:9090/graph` query `up{job="bookstore-app"}` returns `up 1`
-- [ ] **Grafana accessible:** `http://localhost:3000` loads (login: admin/admin)
+- [ ] **App is running:** `curl http://localhost:7100/actuator/health` returns 200
+- [ ] **Metrics endpoint works:** `curl http://localhost:7100/actuator/prometheus | wc -l` returns > 100
+- [ ] **Prometheus scraping:** `http://localhost:7200/targets` shows bookstore-app as UP
+- [ ] **Prometheus has data:** `http://localhost:7200/graph` query `up{job="bookstore-app"}` returns `up 1`
+- [ ] **Grafana accessible:** `http://localhost:7300` loads (login: admin/admin)
 - [ ] **Grafana datasource works:** Configuration → Data Sources → Prometheus → Test → "Data source is working"
-- [ ] **Alerts configured:** `http://localhost:9090/alerts` shows 8 alerts loaded
+- [ ] **Alerts configured:** `http://localhost:7200/alerts` shows 8 alerts loaded
 
 If all checks pass ✅, you're ready to create dashboards!
 
@@ -628,10 +628,10 @@ Use `GRAFANA_DASHBOARDS_VISUAL_GUIDE.md` — Screenshots + explanations of each 
 
 | Tool | URL | Purpose |
 |------|-----|---------|
-| **Prometheus** | http://localhost:9090 | View metrics, test queries, check targets |
-| **Grafana** | http://localhost:3000 | Create dashboards, visualize metrics |
-| **App Metrics** | http://localhost:8081/actuator/prometheus | Raw metrics from your app |
-| **App Health** | http://localhost:8081/actuator/health | Application health status |
+| **Prometheus** | http://localhost:7200 | View metrics, test queries, check targets |
+| **Grafana** | http://localhost:7300 | Create dashboards, visualize metrics |
+| **App Metrics** | http://localhost:7100/actuator/prometheus | Raw metrics from your app |
+| **App Health** | http://localhost:7100/actuator/health | Application health status |
 
 ---
 

@@ -35,14 +35,14 @@ The sample dashboard includes 5 key visualizations:
 
 ### **Step 1: Open Grafana**
 ```
-http://localhost:3000
+http://localhost:7300
 Login: admin / admin
 ```
 
 ### **Step 2: Navigate to Dashboard Import**
 1. Click the **"+"** icon in left sidebar
 2. Select **"Import"**
-3. Or go directly to: http://localhost:3000/dashboard/import
+3. Or go directly to: http://localhost:7300/dashboard/import
 
 ### **Step 3: Upload the JSON File**
 1. Click **"Upload JSON file"** button
@@ -82,8 +82,8 @@ After importing, you should see:
 
 If you don't see data:
 - Wait 30 seconds (Prometheus needs time to collect metrics)
-- Check Prometheus has data: http://localhost:9090/graph
-- Verify app is sending metrics: `curl http://localhost:8081/actuator/prometheus`
+- Check Prometheus has data: http://localhost:7200/graph
+- Verify app is sending metrics: `curl http://localhost:7100/actuator/prometheus`
 
 ---
 
@@ -125,7 +125,7 @@ After importing the sample:
 - Wait 1 minute and refresh dashboard
 
 **Solution 2: Verify Prometheus has data**
-- Go to http://localhost:9090/graph
+- Go to http://localhost:7200/graph
 - Try query: `up{job="bookstore-app"}`
 - Should return value 1
 

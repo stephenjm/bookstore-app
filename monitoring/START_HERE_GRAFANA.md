@@ -8,9 +8,9 @@
 
 | Service | URL | Credentials |
 |---------|-----|-------------|
-| Grafana | http://localhost:3000 | admin/admin |
-| Prometheus | http://localhost:9090 | (none) |
-| Application | http://localhost:8081 | (none) |
+| Grafana | http://localhost:7300 | admin/admin |
+| Prometheus | http://localhost:7200 | (none) |
+| Application | http://localhost:7100 | (none) |
 
 ---
 
@@ -18,7 +18,7 @@
 
 1. **Open Grafana:**
    ```bash
-   open http://localhost:3000
+   open http://localhost:7300
    ```
 
 2. **Login:**
@@ -71,16 +71,16 @@ jvm_memory_usage_bytes{area="heap"} / jvm_memory_max_bytes{area="heap"} * 100
 docker ps | grep bookstore
 
 # Check Prometheus
-curl http://localhost:9090/-/healthy
+curl http://localhost:7200/-/healthy
 
 # Check Application
-curl http://localhost:8081/actuator/health
+curl http://localhost:7100/actuator/health
 
 # Generate some traffic to see metrics
-for i in {1..5}; do curl http://localhost:8081/actuator/health; done
+for i in {1..5}; do curl http://localhost:7100/actuator/health; done
 
 # View metrics in Prometheus
-curl 'http://localhost:9090/api/v1/query?query=http_requests_total'
+curl 'http://localhost:7200/api/v1/query?query=http_requests_total'
 ```
 
 ---
@@ -102,4 +102,4 @@ For detailed information, see:
 
 ---
 
-**Everything is running! Start with Grafana at http://localhost:3000** 🚀
+**Everything is running! Start with Grafana at http://localhost:7300** 🚀

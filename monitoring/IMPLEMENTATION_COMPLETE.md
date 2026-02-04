@@ -264,10 +264,10 @@ Your team can verify the implementation:
 - [ ] `QUICK_REFERENCE_CARD.md` has useful commands and queries
 - [ ] `DOCUMENTATION_INDEX.md` helps navigate all documents
 - [ ] Docker services run without errors: `docker-compose -f docker-compose-monitoring.yml ps`
-- [ ] Prometheus accessible at http://localhost:9090
+- [ ] Prometheus accessible at http://localhost:7200
 - [ ] Grafana accessible at http://localhost:3000 (admin/admin)
-- [ ] Metrics flowing: `curl http://localhost:8081/actuator/prometheus | wc -l` (should be >100)
-- [ ] Alert rules loaded: http://localhost:9090/alerts (should show 7 alerts)
+- [ ] Metrics flowing: `curl http://localhost:7100/actuator/prometheus | wc -l` (should be >100)
+- [ ] Alert rules loaded: http://localhost:7200/alerts (should show 7 alerts)
 
 ---
 

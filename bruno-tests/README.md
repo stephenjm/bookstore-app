@@ -111,7 +111,7 @@ bruno-tests/
 
 ```json
 {
-  "baseUrl": "http://localhost:9090",
+  "baseUrl": "http://localhost:7100",
   "apiVersion": "v2",
   "username": "user",
   "password": "userpass",
@@ -124,7 +124,7 @@ bruno-tests/
 
 **Setup:**
 1. Start Spring Boot: `./gradlew bootRun`
-2. App runs on `http://localhost:9090`
+2. App runs on `http://localhost:7100`
 3. Test users are auto-seeded by DataInitializer
 
 ---
@@ -460,14 +460,14 @@ e2e-tests:
 
 ## Troubleshooting
 
-### Issue: "Connection refused" on localhost:9090
+### Issue: "Connection refused" on localhost:7100
 
 **Solution:**
 ```bash
 # Make sure Spring Boot is running
 ./gradlew bootRun
 
-# Check if port 9090 is in use
+# Check if port 7100 is in use
 lsof -i :9090
 
 # If in use, kill process or change port in application.properties
@@ -485,7 +485,7 @@ server.port=9091
 
 **Test locally with curl:**
 ```bash
-curl -X POST http://localhost:9090/auth/login \
+curl -X POST http://localhost:7100/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"user","password":"userpass"}'
 ```

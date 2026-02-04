@@ -321,7 +321,7 @@ public class CorsConfig {
         
         // Configure allowed origins
         configuration.setAllowedOrigins(List.of(
-            "http://localhost:3000",      // Development
+            "http://localhost:7300",      // Development
             "https://app.bookstore.com"   // Production
         ));
         
@@ -412,26 +412,26 @@ public class SecurityHeadersFilter extends OncePerRequestFilter {
 ### Test JWT Authentication
 ```bash
 # Get token
-curl -X POST http://localhost:8080/api/auth/login \
+curl -X POST http://localhost:7100/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"user","password":"pass"}'
 
 # Use token
-curl http://localhost:8080/api/books \
+curl http://localhost:7100/api/books \
   -H "Authorization: Bearer YOUR_TOKEN_HERE"
 ```
 
 ### Test CORS
 ```bash
-curl -X OPTIONS http://localhost:8080/api/books \
-  -H "Origin: http://localhost:3000" \
+curl -X OPTIONS http://localhost:7100/api/books \
+  -H "Origin: http://localhost:7300" \
   -H "Access-Control-Request-Method: GET" \
   -v
 ```
 
 ### Test Security Headers
 ```bash
-curl -I http://localhost:8080/api/books | grep -E "Strict-Transport-Security|X-Content-Type-Options|X-Frame-Options"
+curl -I http://localhost:7100/api/books | grep -E "Strict-Transport-Security|X-Content-Type-Options|X-Frame-Options"
 ```
 
 ---

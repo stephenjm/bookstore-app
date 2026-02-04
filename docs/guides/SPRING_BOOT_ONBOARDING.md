@@ -67,7 +67,7 @@ Spring Boot treats REST API development as a first-class concern. The entire req
 
 **How It Works - The Complete Flow:**
 
-1. **HTTP Request Arrives** → Tomcat receives it on port 8081
+1. **HTTP Request Arrives** → Tomcat receives it on port 7100
 2. **DispatcherServlet** (Spring MVC's front controller) intercepts the request
 3. **Handler Mapping** determines which controller method should handle it based on:
    - URL path (e.g., `/books/9780306406157`)
@@ -209,7 +209,7 @@ Every controller, service, and repository is managed by Spring. You never use `n
 #### 5. **Developer Productivity: Faster Development Cycles**
 
 **Embedded Server:**  
-No need to install Tomcat, configure it, and deploy WAR files. Just run `./gradlew bootRun` and your API is live at `http://localhost:8081`.
+No need to install Tomcat, configure it, and deploy WAR files. Just run `./gradlew bootRun` and your API is live at `http://localhost:7100`.
 
 **Auto-Restart with DevTools:**  
 Add `spring-boot-devtools` and your application automatically restarts when you change code (without manually stopping/starting).
@@ -686,7 +686,7 @@ Phase 7: Post-Processing (100-300ms)
 - Create proxies for @PreAuthorize
 
 Phase 8: Web Server Start (200-500ms)
-- Start Tomcat on port 8081
+- Start Tomcat on port 7100
 - Register DispatcherServlet
 - Register Security filters
 - Register request mappings
@@ -756,7 +756,7 @@ Combines `@Controller` + `@ResponseBody`:
 Example: GET /books?page=0&size=20
 
 Step 1: Network (0ms)
-- TCP connection to port 8081
+- TCP connection to port 7100
 - HTTP request received
 
 Step 2: Tomcat (1-2ms)
@@ -1558,8 +1558,8 @@ Let's trace a COMPLETE request through the entire stack, from network to databas
 ═══════════════════════════════════════════════════════════════════
 CLIENT REQUEST
 ═══════════════════════════════════════════════════════════════════
-POST http://localhost:8081/books HTTP/1.1
-Host: localhost:8081
+POST http://localhost:7100/books HTTP/1.1
+Host: localhost:7100
 Content-Type: application/json
 Authorization: Basic YWRtaW46YWRtaW5wYXNz
 Content-Length: 156
@@ -2517,7 +2517,7 @@ Start by examining these key files in order:
 docker compose up --build
 
 # Access the API
-curl -u user:userpass http://localhost:8081/books
+curl -u user:userpass http://localhost:7100/books
 ```
 
 ### 3. Try Making Changes

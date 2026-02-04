@@ -43,10 +43,10 @@ docker-compose -f docker-compose-monitoring.yml down -v
 
 | Service | URL | Username | Password |
 |---------|-----|----------|----------|
-| **Prometheus** | http://localhost:9090 | N/A | N/A |
+| **Prometheus** | http://localhost:7200 | N/A | N/A |
 | **Grafana** | http://localhost:3000 | admin | admin |
-| **App Metrics** | http://localhost:8081/actuator/prometheus | N/A | N/A |
-| **App Health** | http://localhost:8081/actuator/health | N/A | N/A |
+| **App Metrics** | http://localhost:7100/actuator/prometheus | N/A | N/A |
+| **App Health** | http://localhost:7100/actuator/health | N/A | N/A |
 | **MySQL** | localhost:3306 | root | password |
 
 ---
@@ -55,11 +55,11 @@ docker-compose -f docker-compose-monitoring.yml down -v
 
 | Task | URL |
 |------|-----|
-| **View Targets** | http://localhost:9090/targets |
-| **View Alerts** | http://localhost:9090/alerts |
-| **Query Metrics** | http://localhost:9090/graph |
-| **Health Check** | http://localhost:9090/-/healthy |
-| **Configuration** | http://localhost:9090/config |
+| **View Targets** | http://localhost:7200/targets |
+| **View Alerts** | http://localhost:7200/alerts |
+| **Query Metrics** | http://localhost:7200/graph |
+| **Health Check** | http://localhost:7200/-/healthy |
+| **Configuration** | http://localhost:7200/config |
 
 ---
 
@@ -177,7 +177,7 @@ sum by (status) (rate(http_requests_total[5m]))
 docker-compose -f docker-compose-monitoring.yml ps app
 
 # Test metrics endpoint
-curl http://localhost:8081/actuator/prometheus
+curl http://localhost:7100/actuator/prometheus
 
 # Check logs
 docker logs bookstore-app
@@ -189,7 +189,7 @@ docker logs bookstore-app
 sleep 30
 
 # Test Prometheus has data
-curl http://localhost:9090/api/v1/query?query=up
+curl http://localhost:7200/api/v1/query?query=up
 
 # Check datasource in Grafana UI
 http://localhost:3000 → Configuration → Data Sources → Prometheus → Test
@@ -198,7 +198,7 @@ http://localhost:3000 → Configuration → Data Sources → Prometheus → Test
 ### **Alerts not showing**
 ```bash
 # Check Prometheus UI
-http://localhost:9090/alerts
+http://localhost:7200/alerts
 
 # Check alerts.yml syntax
 docker exec bookstore-prometheus cat /etc/prometheus/alerts.yml
@@ -279,7 +279,7 @@ metric{status=~"5.."}         # Match 5xx status codes
 2. Add new alert in `rules` section
 3. Save file
 4. Restart Prometheus: `docker-compose -f docker-compose-monitoring.yml restart prometheus`
-5. Verify in Prometheus UI: http://localhost:9090/alerts
+5. Verify in Prometheus UI: http://localhost:7200/alerts
 
 ### **Change Scrape Interval**
 1. Edit `monitoring/prometheus.yml`

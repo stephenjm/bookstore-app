@@ -20,7 +20,7 @@ This will:
 
 ### 2. Verify Deployment
 ```bash
-curl http://localhost:8080/actuator/health
+curl http://localhost:7100/actuator/health
 ```
 
 Expected response:
@@ -133,7 +133,7 @@ docker logs bookstore-app
 
 ### Application Metrics
 ```bash
-curl http://localhost:8080/actuator/metrics
+curl http://localhost:7100/actuator/metrics
 ```
 
 ## Troubleshooting
@@ -150,7 +150,7 @@ curl http://localhost:8080/actuator/metrics
 
 ### Port Already in Use
 ```bash
-# Find process using port 8080
+# Find process using port 7100
 lsof -i :8080
 
 # Change port in application-prod.yml

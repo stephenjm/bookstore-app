@@ -444,22 +444,22 @@ If any step fails, entire transaction rolls back and order is not created.
 
 ```bash
 # 1. Login
-curl -X POST http://localhost:9090/auth/login \
+curl -X POST http://localhost:7100/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"user","password":"userpass"}'
 
 # 2. Get book with inventory
-curl -u user:userpass http://localhost:9090/v2/books/9780306406157
+curl -u user:userpass http://localhost:7100/v2/books/9780306406157
 
 # 3. Add to cart
 curl -u user:userpass -X POST \
-  "http://localhost:9090/v2/shopping-cart/items?bookIsbn=9780306406157&quantity=2"
+  "http://localhost:7100/v2/shopping-cart/items?bookIsbn=9780306406157&quantity=2"
 
 # 4. View cart
-curl -u user:userpass http://localhost:9090/v2/shopping-cart
+curl -u user:userpass http://localhost:7100/v2/shopping-cart
 
 # 5. Create order
-curl -u user:userpass -X POST http://localhost:9090/v2/orders \
+curl -u user:userpass -X POST http://localhost:7100/v2/orders \
   -H "Content-Type: application/json" \
   -d '{
     "items":[{"bookIsbn":"9780306406157","quantity":1}],
@@ -467,7 +467,7 @@ curl -u user:userpass -X POST http://localhost:9090/v2/orders \
   }'
 
 # 6. View orders
-curl -u user:userpass "http://localhost:9090/v2/orders?page=0&size=10"
+curl -u user:userpass "http://localhost:7100/v2/orders?page=0&size=10"
 ```
 
 ---

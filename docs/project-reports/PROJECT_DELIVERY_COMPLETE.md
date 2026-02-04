@@ -157,7 +157,7 @@ src/test/java/com/springboot/starter/
 **Option 1: Docker (Recommended)**
 ```bash
 docker build -t bookstore:latest .
-docker run -p 9090:9090 \
+docker run -p 9090:7100 \
   -e SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/bookstore \
   -e SPRING_DATASOURCE_USERNAME=root \
   -e SPRING_DATASOURCE_PASSWORD=password \
@@ -167,7 +167,7 @@ docker run -p 9090:9090 \
 **Option 2: Kubernetes**
 ```bash
 kubectl apply -f deployment.yaml
-kubectl port-forward svc/bookstore 9090:9090
+kubectl port-forward svc/bookstore 9090:7100
 ```
 
 **Option 3: Traditional JAR**
@@ -308,7 +308,7 @@ Total                           - 88 tests PASSING ✅
 ```bash
 cd .
 ./gradlew bootRun
-# API available at http://localhost:9090
+# API available at http://localhost:7100
 ```
 
 ### Testing
@@ -321,7 +321,7 @@ cd .
 ### Deployment
 ```bash
 docker build -t bookstore:latest .
-docker run -p 9090:9090 bookstore:latest
+docker run -p 9090:7100 bookstore:latest
 ```
 
 ---
@@ -382,7 +382,7 @@ Through this project, you've learned:
 ### Immediate
 1. Run `./gradlew clean test` - Verify all tests pass
 2. Build Docker image - `docker build -t bookstore:latest .`
-3. Test locally - `docker run -p 9090:9090 bookstore:latest`
+3. Test locally - `docker run -p 9090:7100 bookstore:latest`
 
 ### Short Term
 1. Commit to Git and push to GitHub
