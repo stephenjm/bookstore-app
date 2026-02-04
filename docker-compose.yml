@@ -71,7 +71,9 @@ services:
 
   # Jenkins CI/CD Service
   jenkins:
-    image: jenkins/jenkins:lts
+    build:
+      context: .
+      dockerfile: jenkins.Dockerfile
     container_name: bookstore-jenkins
     user: root
     ports:

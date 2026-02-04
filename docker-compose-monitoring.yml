@@ -246,8 +246,10 @@ services:
   # Purpose: Continuous Integration/Continuous Deployment automation server
   # Provides: Build automation, testing, and deployment pipelines
   jenkins:
-    # Official Jenkins LTS image with Docker support
-    image: jenkins/jenkins:lts
+    # Custom Jenkins image with Docker CLI installed
+    build:
+      context: .
+      dockerfile: jenkins.Dockerfile
 
     container_name: bookstore-jenkins
 
