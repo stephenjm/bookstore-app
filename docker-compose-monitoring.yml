@@ -240,6 +240,66 @@ services:
       timeout: 5s
       retries: 5
 
+  # ============================================================================
+  # SERVICE 5: JENKINS (CI/CD AUTOMATION)
+  # ============================================================================
+  # Purpose: Continuous Integration/Continuous Deployment automation server
+  # Provides: Build automation, testing, and deployment pipelines
+  jenkins:
+    # Official Jenkins LTS image with Docker support
+    image: jenkins/jenkins:lts
+
+    container_name: bookstore-jenkins
+
+    # Run container as root to access Docker socket
+    user: root
+
+    # Port mappings:
+    # 8080 (host) → 8080 (container) - Jenkins web UI
+    # 50000 (host) → 50000 (container) - Jenkins agent communication
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+
+    # Environment variables
+    environment:
+      # Java options for Jenkins
+      JAVA_OPTS: "-Djenkins.install.runSetupWizard=false"
+      # Docker host for building images
+      DOCKER_HOST: unix:///var/run/docker.sock
+
+    # Volume mounts
+    volumes:
+      # Persist Jenkins home directory (jobs, configurations, plugins)
+      # jenkins_home = Docker-managed volume (defined at bottom)
+      # /var/jenkins_home = where Jenkins stores all data inside container
+      - jenkins_home:/var/jenkins_home
+
+      # Mount Docker socket to allow Jenkins to build Docker images
+      # This enables Jenkins to run Docker commands (Docker-in-Docker)
+      # /var/run/docker.sock (host) → /var/run/docker.sock (container)
+      - /var/run/docker.sock:/var/run/docker.sock
+
+      # Mount project directory for Jenkins to access Jenkinsfile
+      # Current directory (host) → /workspace (container)
+      - .:/workspace
+
+    # Startup dependency: wait for app to be healthy
+    # Jenkins will deploy the app, so app should be running first
+    depends_on:
+      - app
+
+    # Health check: verify Jenkins is running
+    # test: curl to / (Jenkins web UI root)
+    # interval: check every 30 seconds
+    # timeout: request must complete within 10 seconds
+    # retries: after 5 failed checks (150 seconds), mark unhealthy
+    healthcheck:
+      test: curl -f http://localhost:8080/login || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
 # ============================================================================
 # NAMED VOLUMES
 # ============================================================================
@@ -262,8 +322,12 @@ volumes:
   # Grafana volume: stores dashboards, users, configurations
   # Path inside container: /var/lib/grafana
   # Persists: all dashboards you create, user settings, plugins
-
   grafana_data:
+
+  # Jenkins volume: stores Jenkins home directory
+  # Path inside container: /var/jenkins_home
+  # Persists: jobs, configurations, plugins, build history
+  jenkins_home:
 
 # ============================================================================
 # NETWORKING NOTES
