@@ -47,33 +47,33 @@ docker-compose -f docker-compose-monitoring.yml up --build
 ```
 
 ### 3. Access Services
-- **API URL:** `http://localhost:9090` (note: port changed from 8081 to 9090)
-- **Jenkins:** `http://localhost:8080` (NEW - CI/CD automation)
+- **API URL:** `http://localhost:7100`
+- **Jenkins:** `http://localhost:7000` (NEW - CI/CD automation)
 - **Admin:** `admin` / `adminpass`
 - **User:** `user` / `userpass`
 
 ### 4. Access Monitoring Stack (NEW - Phase 2)
-- **Prometheus:** `http://localhost:9090` - Metrics & alerts (if using monitoring compose)
-- **Grafana:** `http://localhost:3000` - Dashboards (admin/admin)
-- **App Health:** `http://localhost:9090/actuator/health` - Application health check
-- **App Metrics:** `http://localhost:9090/actuator/prometheus` - Prometheus format metrics
+- **Prometheus:** `http://localhost:7200` - Metrics & alerts (if using monitoring compose)
+- **Grafana:** `http://localhost:7300` - Dashboards (admin/admin)
+- **App Health:** `http://localhost:7100/actuator/health` - Application health check
+- **App Metrics:** `http://localhost:7100/actuator/prometheus` - Prometheus format metrics
 
 ### 5. Try V2 Endpoints
 ```bash
 # Get book with inventory
-curl -u user:userpass http://localhost:9090/v2/books/9780306406157
+curl -u user:userpass http://localhost:7100/v2/books/9780306406157
 
 # Add to shopping cart
 curl -u user:userpass -X POST \
-  "http://localhost:9090/v2/shopping-cart/items?bookIsbn=9780306406157&quantity=2"
+  "http://localhost:7100/v2/shopping-cart/items?bookIsbn=9780306406157&quantity=2"
 
 # Place an order
-curl -u user:userpass -X POST http://localhost:9090/v2/orders \
+curl -u user:userpass -X POST http://localhost:7100/v2/orders \
   -H "Content-Type: application/json" \
   -d '{"items":[{"bookIsbn":"9780306406157","quantity":1}]}'
 
 # View your orders
-curl -u user:userpass "http://localhost:9090/v2/orders?page=0&size=10"
+curl -u user:userpass "http://localhost:7100/v2/orders?page=0&size=10"
 ```
 
 ### 6. Verify Monitoring Stack (NEW - Phase 2)
@@ -82,7 +82,7 @@ curl -u user:userpass "http://localhost:9090/v2/orders?page=0&size=10"
 ./scripts/health-check-monitoring.sh
 
 # View app metrics in Prometheus format
-curl http://localhost:9090/actuator/prometheus
+curl http://localhost:7100/actuator/prometheus
 ```
 
 ### 7. Run Tests
@@ -143,7 +143,7 @@ File: /monitoring/grafana/sample-dashboard-system-health.json
 docker compose up -d --build
 
 # Access Jenkins
-open http://localhost:8080
+open http://localhost:7000
 
 # Jenkins includes:
 # - Docker CLI (v27.0.3) pre-installed
@@ -457,18 +457,18 @@ GRAFANA_ADMIN_PASSWORD=admin
 ### Monitoring Stack Issues
 
 **Prometheus not scraping metrics:**
-- Check: `http://localhost:9090/targets`
+- Check: `http://localhost:7100/targets`
 - Run: `./scripts/health-check-monitoring.sh`
 - See: `/monitoring/QUICK_REFERENCE_CARD.md`
 
 **Alert not firing:**
-- Check Prometheus: `http://localhost:9090/alerts`
+- Check Prometheus: `http://localhost:7200/alerts`
 - See: `/monitoring/ALERT_RESPONSE_RUNBOOKS.md`
 - Check thresholds in `/monitoring/alerts.yml`
 
 **Grafana dashboard empty:**
 - Verify datasource: Grafana Configuration → Data Sources → Prometheus
-- Check metrics endpoint: `http://localhost:8081/actuator/prometheus`
+- Check metrics endpoint: `http://localhost:7100/actuator/prometheus`
 - See: `/monitoring/SAMPLE_DASHBOARD_IMPORT_GUIDE.md`
 
 ### Application Issues

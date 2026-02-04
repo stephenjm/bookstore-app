@@ -11,7 +11,7 @@ services:
       MYSQL_USER: app
       MYSQL_PASSWORD: apppass
     ports:
-      - "3306:3306"
+      - "7400:3306"
     volumes:
       - db_primary_data:/var/lib/mysql
     healthcheck:
@@ -31,7 +31,7 @@ services:
       MYSQL_USER: app
       MYSQL_PASSWORD: apppass
     ports:
-      - "3307:3306"
+      - "7401:3306"
     volumes:
       - db_replica_data:/var/lib/mysql
     healthcheck:
@@ -61,7 +61,7 @@ services:
       SPRING_DATABASE_REPLICA_PASSWORD: apppass
       SPRING_PROFILES_ACTIVE: dev
     ports:
-      - "9090:9090"
+      - "7100:9090"
     restart: on-failure
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:9090/actuator/health || exit 1"]
@@ -77,8 +77,8 @@ services:
     container_name: bookstore-jenkins
     user: root
     ports:
-      - "8080:8080"
-      - "50000:50000"
+      - "7000:8080"
+      - "7001:50000"
     environment:
       JAVA_OPTS: "-Djenkins.install.runSetupWizard=false"
       DOCKER_HOST: unix:///var/run/docker.sock

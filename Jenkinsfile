@@ -52,7 +52,7 @@ pipeline {
                         docker run -d \
                             --name ${APP_CONTAINER} \
                             --network ${DOCKER_NETWORK} \
-                            -p 8081:8080 \
+                            -p 7100:8080 \
                             -e SPRING_PROFILES_ACTIVE=prod \
                             -e SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/bookstore \
                             -e SPRING_DATASOURCE_USERNAME=root \
@@ -72,7 +72,7 @@ pipeline {
                     
                     // Check health endpoint
                     sh """
-                        curl -f http://localhost:8081/api/actuator/health || exit 1
+                        curl -f http://localhost:7100/api/actuator/health || exit 1
                     """
                 }
             }

@@ -26,12 +26,12 @@ docker-compose -f docker-compose-monitoring.yml up -d --build
 
 ### 2. Access Jenkins
 
-- **URL**: http://localhost:8080
+- **URL**: http://localhost:7000
 - **Note**: Setup wizard is disabled for quick start
 
 ### 3. Create Jenkins Pipeline Job
 
-1. Open Jenkins at http://localhost:8080
+1. Open Jenkins at http://localhost:7000
 2. Click "New Item"
 3. Enter job name (e.g., "bookstore-pipeline")
 4. Select "Pipeline" and click OK
@@ -76,7 +76,7 @@ Creates a Docker image tagged as `bookstore-app:latest`.
 - Starts a new container with:
   - Connection to the MySQL database
   - Proper network configuration
-  - Port mapping (8081:8080)
+  - Port mapping (7100:8080)
 
 ### 6. Health Check
 Verifies the deployed application responds at the health endpoint.
@@ -133,7 +133,7 @@ sh """
     docker run -d \
         --name ${APP_CONTAINER} \
         --network ${DOCKER_NETWORK} \
-        -p 8081:8080 \
+        -p 7100:8080 \
         -e SPRING_PROFILES_ACTIVE=prod \
         -e CUSTOM_ENV_VAR=value \
         ${APP_IMAGE}:latest
@@ -151,7 +151,7 @@ docker logs bookstore-jenkins
 
 **Common issues:**
 - Docker socket not accessible: Ensure `/var/run/docker.sock` exists
-- Port 8080 already in use: Change port mapping in docker-compose.yml
+- Port 7000 already in use: Change port mapping in docker-compose.yml
 
 ### Pipeline Build Fails
 
@@ -184,7 +184,7 @@ docker exec bookstore-jenkins docker run --rm --network starter_default mysql:8.
 
 **Verify application is running:**
 ```bash
-curl http://localhost:8081/api/actuator/health
+curl http://localhost:7100/api/actuator/health
 ```
 
 **Check application logs:**
