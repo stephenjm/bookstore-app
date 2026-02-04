@@ -9,6 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     services:
       mysql:
@@ -17,10 +18,10 @@ jobs:
           MYSQL_ROOT_PASSWORD: password
           MYSQL_DATABASE: bookstore
         options: >-
-          --health-cmd="mysqladmin ping"
+          --health-cmd="mysqladmin ping --silent"
           --health-interval=10s
           --health-timeout=5s
-          --health-retries=3
+          --health-retries=10
         ports:
           - 3306:3306
 
@@ -33,14 +34,14 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Build with Gradle
-      run: ./gradlew clean build
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@v3
 
-    - name: Run Tests
-      run: ./gradlew test
+    - name: Build with Gradle
+      run: ./gradlew clean build --no-daemon
 
     - name: Generate Test Report
-      run: ./gradlew jacocoTestReport
+      run: ./gradlew jacocoTestReport --no-daemon
 
     - name: Upload Coverage Reports
       uses: codecov/codecov-action@v3
