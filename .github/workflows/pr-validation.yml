@@ -1,0 +1,107 @@
+name: PR Title Validation
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  validate-pr-title:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Validate PR Title
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const prTitle = context.payload.pull_request.title;
+            
+            // Conventional commit pattern
+            const conventionalCommitPattern = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore)(\([a-z0-9-]+\))?!?:\s.+/;
+            
+            // Legacy patterns for backward compatibility
+            const legacyFeaturePattern = /^FEATURE-\d+:/;
+            const legacyBugfixPattern = /^BUGFIX-\d+:/;
+            
+            const isValid = conventionalCommitPattern.test(prTitle) || 
+                           legacyFeaturePattern.test(prTitle) || 
+                           legacyBugfixPattern.test(prTitle);
+            
+            if (!isValid) {
+              const errorMessage = `
+              ❌ **PR Title Validation Failed**
+              
+              Your PR title does not follow the required conventional commit format.
+              
+              **Current title:** \`${prTitle}\`
+              
+              **Required format:** \`type: description\` or \`type(scope): description\`
+              
+              **Valid types:**
+              - \`feat:\` - New feature (bumps MINOR version)
+              - \`fix:\` - Bug fix (bumps PATCH version)
+              - \`docs:\` - Documentation changes
+              - \`style:\` - Code style changes (formatting, etc.)
+              - \`refactor:\` - Code refactoring
+              - \`perf:\` - Performance improvements
+              - \`test:\` - Adding or updating tests
+              - \`build:\` - Build system changes
+              - \`ci:\` - CI/CD changes
+              - \`chore:\` - Other changes
+              
+              **For breaking changes:** Add \`!\` after the type: \`feat!: description\`
+              
+              **Examples:**
+              - ✅ \`feat: add user authentication endpoint\`
+              - ✅ \`fix: resolve null pointer in order service\`
+              - ✅ \`docs: update API documentation\`
+              - ✅ \`feat(auth): implement JWT token refresh\`
+              - ✅ \`fix(inventory): prevent negative stock\`
+              - ✅ \`feat!: redesign shopping cart API\`
+              
+              **Legacy format (also accepted):**
+              - ✅ \`FEATURE-123: add advanced search\`
+              - ✅ \`BUGFIX-456: fix memory leak\`
+              
+              📖 **For more details, see:** [Versioning Guide](https://github.com/${context.repo.owner}/${context.repo.repo}/blob/main/docs/guides/VERSIONING.md)
+              `;
+              
+              core.setFailed(errorMessage);
+              
+              // Post comment on PR
+              github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: errorMessage
+              });
+            } else {
+              // Determine version bump type
+              let versionBump = "PATCH";
+              if (prTitle.includes("!") || prTitle.includes("BREAKING CHANGE")) {
+                versionBump = "MAJOR";
+              } else if (prTitle.match(/^feat/) || prTitle.match(/^FEATURE-/)) {
+                versionBump = "MINOR";
+              }
+              
+              const successMessage = `
+              ✅ **PR Title Validation Passed**
+              
+              Your PR title follows the conventional commit format.
+              
+              **Title:** \`${prTitle}\`
+              
+              **Version impact:** This PR will bump the **${versionBump}** version when merged to main.
+              
+              📖 [Versioning Guide](https://github.com/${context.repo.owner}/${context.repo.repo}/blob/main/docs/guides/VERSIONING.md)
+              `;
+              
+              console.log(successMessage);
+              
+              // Optionally post success comment (comment out if too noisy)
+              // github.rest.issues.createComment({
+              //   issue_number: context.issue.number,
+              //   owner: context.repo.owner,
+              //   repo: context.repo.repo,
+              //   body: successMessage
+              // });
+            }
