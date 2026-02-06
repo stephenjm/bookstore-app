@@ -58,7 +58,7 @@ sleep 15
 
 You should see:
 ```
-2026-02-02 15:10:37 [main] INFO  c.s.starter.StarterApplication - Started StarterApplication in 5.234 seconds
+2026-02-02 15:10:37 [main] INFO  c.s.starter.bookstore-appApplication - Started StarterApplication in 5.234 seconds
 ```
 
 ### Quick Health Check

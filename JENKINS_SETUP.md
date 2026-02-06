@@ -113,7 +113,7 @@ The Jenkinsfile uses these environment variables:
 environment {
     APP_IMAGE = 'bookstore-app'
     APP_CONTAINER = 'bookstore-app'
-    DOCKER_NETWORK = 'starter_default'
+    DOCKER_NETWORK = 'bookstore-app_default'
 }
 ```
 
@@ -171,12 +171,12 @@ docker exec bookstore-jenkins ls -la /var/run/docker.sock
 
 **Check Docker network:**
 ```bash
-docker network ls | grep starter
+docker network ls | grep bookstore-app
 ```
 
 **Check database connectivity:**
 ```bash
-docker exec bookstore-jenkins docker run --rm --network starter_default mysql:8.0 \
+docker exec bookstore-jenkins docker run --rm --network bookstore-app_default mysql:8.0 \
   mysql -h mysql -u root -ppassword -e "SELECT 1"
 ```
 
@@ -260,11 +260,11 @@ If using the monitoring stack, Jenkins build metrics can be exported:
 
 ```bash
 # Jenkins home is persisted in a Docker volume
-docker volume inspect starter_jenkins_home
+docker volume inspect bookstore-app_jenkins_home
 
 # Backup the volume
 docker run --rm \
-  -v starter_jenkins_home:/data \
+  -v bookstore-app_jenkins_home:/data \
   -v $(pwd):/backup \
   alpine tar czf /backup/jenkins-backup.tar.gz /data
 ```
@@ -274,7 +274,7 @@ docker run --rm \
 ```bash
 # Restore from backup
 docker run --rm \
-  -v starter_jenkins_home:/data \
+  -v bookstore-app_jenkins_home:/data \
   -v $(pwd):/backup \
   alpine sh -c "cd /data && tar xzf /backup/jenkins-backup.tar.gz --strip 1"
 ```

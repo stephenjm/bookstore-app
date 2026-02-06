@@ -5,7 +5,7 @@ pipeline {
         // Docker image name for the application
         APP_IMAGE = 'bookstore-app'
         APP_CONTAINER = 'bookstore-app'
-        DOCKER_NETWORK = 'starter_default'
+        DOCKER_NETWORK = 'bookstore-app_default'
     }
     
     stages {

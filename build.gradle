@@ -8,7 +8,7 @@ plugins {
 
 group = 'com.springboot'
 version = '0.3.0'
-description = 'starter'
+description = 'bookstore-app'
 
 java {
     toolchain {

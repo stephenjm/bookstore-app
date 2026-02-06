@@ -25,7 +25,7 @@ cd .
 ./gradlew bootRun
 
 # 4. Look for success message
-# "Started StarterApplication in X seconds"
+# "Started bookstore-app Application in X seconds"
 ```
 
 ---
@@ -65,7 +65,7 @@ sleep 15
 ./gradlew bootRun
 
 # 5. Look for success message
-# "Started StarterApplication in X seconds"
+# "Started bookstore-app Application in X seconds"
 ```
 
 ---
@@ -80,7 +80,7 @@ cp src/main/resources/application.properties src/main/resources/application.prop
 
 # Create H2 version
 cat > src/main/resources/application.properties << 'EOF'
-spring.application.name=starter
+spring.application.name=bookstore-app
 server.port=7100
 
 # Use H2 in-memory database (no MySQL needed)
@@ -123,7 +123,7 @@ Password: (leave blank)
 
 After starting the application, verify:
 
-- [ ] See "Started StarterApplication" message
+- [ ] See "Started bookstore-app Application" message
 - [ ] No error messages in logs
 - [ ] Application accessible at http://localhost:7100
 - [ ] Can call API: `curl http://localhost:7100/books` (returns 401 Unauthorized - expected)
@@ -251,11 +251,11 @@ mysql -u root -ppassword bookstore -e "SELECT * FROM flyway_schema_history;"
 
 1. **Choose Path A, B, or C above** - Start MySQL
 2. **Run:** `./gradlew clean build && ./gradlew bootRun`
-3. **Verify:** Look for "Started StarterApplication" message
+3. **Verify:** Look for "Started bookstore-app Application" message
 4. **Test:** Run Bruno tests with `bruno run ./bruno-tests --env local`
 
 ---
 
 **Expected Duration:** 5-10 minutes  
-**Success Indicator:** "Started StarterApplication in X seconds" message
+**Success Indicator:** "Started bookstore-app Application in X seconds" message
 
