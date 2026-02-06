@@ -30,17 +30,32 @@ public class DataInitializer implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
+        // SECURITY NOTE: These are default credentials for DEVELOPMENT ONLY
+        // In production, use environment variables and enforce strong passwords
+        String adminPassword = System.getenv("ADMIN_DEFAULT_PASSWORD") != null 
+            ? System.getenv("ADMIN_DEFAULT_PASSWORD") : "adminpass";
+        String userPassword = System.getenv("USER_DEFAULT_PASSWORD") != null 
+            ? System.getenv("USER_DEFAULT_PASSWORD") : "userpass";
+            
         // seed admin and user if not present (dev profile only)
         try {
-            userService.createAdmin(new RegisterRequest() {{ setUsername("admin"); setPassword("adminpass"); }});
+            userService.createAdmin(new RegisterRequest() {{ 
+                setUsername("admin"); 
+                setPassword(adminPassword); 
+            }});
             log.info("Seeded admin user 'admin' (dev profile)");
+            log.warn("SECURITY WARNING: Using default admin credentials. Change in production!");
         } catch (Exception ex) {
             log.debug("Admin user seeding skipped or failed: {}", ex.getMessage());
         }
 
         try {
-            userService.register(new RegisterRequest() {{ setUsername("user"); setPassword("userpass"); }});
+            userService.register(new RegisterRequest() {{ 
+                setUsername("user"); 
+                setPassword(userPassword); 
+            }});
             log.info("Seeded user 'user' (dev profile)");
+            log.warn("SECURITY WARNING: Using default user credentials. Change in production!");
         } catch (Exception ex) {
             log.debug("User seeding skipped or failed: {}", ex.getMessage());
         }

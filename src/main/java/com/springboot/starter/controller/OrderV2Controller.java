@@ -37,8 +37,16 @@ public class OrderV2Controller {
     }
 
     @GetMapping("/{orderId}")
-    public ResponseEntity<OrderDto> getOrder(@PathVariable Long orderId) {
-        return ResponseEntity.ok(orderService.getOrder(orderId));
+    public ResponseEntity<OrderDto> getOrder(@PathVariable Long orderId, Authentication authentication) {
+        Long userId = authenticationHelper.getUserIdFromAuthentication(authentication);
+        OrderDto order = orderService.getOrder(orderId);
+        
+        // Authorization check: User can only access their own orders
+        if (!order.getUserId().equals(userId)) {
+            throw new org.springframework.security.access.AccessDeniedException("Not authorized to access this order");
+        }
+        
+        return ResponseEntity.ok(order);
     }
 
     @GetMapping
@@ -54,12 +62,28 @@ public class OrderV2Controller {
     }
 
     @PostMapping("/{orderId}/complete")
-    public ResponseEntity<OrderDto> completeOrder(@PathVariable Long orderId) {
+    public ResponseEntity<OrderDto> completeOrder(@PathVariable Long orderId, Authentication authentication) {
+        Long userId = authenticationHelper.getUserIdFromAuthentication(authentication);
+        OrderDto order = orderService.getOrder(orderId);
+        
+        // Authorization check: User can only complete their own orders
+        if (!order.getUserId().equals(userId)) {
+            throw new org.springframework.security.access.AccessDeniedException("Not authorized to complete this order");
+        }
+        
         return ResponseEntity.ok(orderService.completeOrder(orderId));
     }
 
     @PostMapping("/{orderId}/cancel")
-    public ResponseEntity<OrderDto> cancelOrder(@PathVariable Long orderId) {
+    public ResponseEntity<OrderDto> cancelOrder(@PathVariable Long orderId, Authentication authentication) {
+        Long userId = authenticationHelper.getUserIdFromAuthentication(authentication);
+        OrderDto order = orderService.getOrder(orderId);
+        
+        // Authorization check: User can only cancel their own orders
+        if (!order.getUserId().equals(userId)) {
+            throw new org.springframework.security.access.AccessDeniedException("Not authorized to cancel this order");
+        }
+        
         return ResponseEntity.ok(orderService.cancelOrder(orderId));
     }
 }

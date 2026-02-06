@@ -17,6 +17,12 @@
   - `HOW_TO_WORK_WITH_AI_DEVELOPERS.md` - Best practices guide
   - `JENKINS_SETUP.md` ⭐ NEW - CI/CD pipeline setup and configuration
 
+- **Security (NEW)** → `/docs/security/` - Security assessment and guidance 🔐
+  - `SECURITY_SUMMARY.md` ⭐ START HERE - Quick reference and status
+  - `SECURITY_ASSESSMENT_REPORT.md` - Detailed vulnerability analysis
+  - `SECURE_SDLC_GUIDE.md` - Secure development lifecycle framework
+  - `AI_SECURITY_GUIDANCE.md` - AI-assisted development best practices
+
 - **Monitoring & Operations (NEW - Phase 2)** → `/monitoring/` - Prometheus/Grafana guides
   - `PROMETHEUS_GRAFANA_ONBOARDING.md` ⭐ START HERE - Complete beginner guide
   - `QUICK_REFERENCE_CARD.md` - Daily operations reference (50+ copy-paste examples)
