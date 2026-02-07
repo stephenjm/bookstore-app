@@ -358,7 +358,7 @@ docker compose down -v
 docker compose up --build
 
 # Test (in another terminal)
-curl -u user:userpass http://localhost:7100/v2/books/9780306406157
+# curl -u <USER_USERNAME>:<USER_PASSWORD> http://localhost:7100/v2/books/9780306406157
 ```
 
 🚀 **Ready to launch Phase 1 of V2 API!**

@@ -162,8 +162,8 @@ docker compose up --build
 
 ### Authentication
 - Use HTTP Basic Auth for simplicity (development/demo)
-- Credentials: admin/adminpass (ROLE_ADMIN), user/userpass (ROLE_USER)
-- Include credentials in curl: `curl -u user:userpass`
+- Credentials (examples only): <ADMIN_USERNAME>/<ADMIN_PASSWORD> (ROLE_ADMIN), <USER_USERNAME>/<USER_PASSWORD> (ROLE_USER)
+- Include credentials in curl: `curl -u <USER_USERNAME>:<USER_PASSWORD>`
 
 ## Common Patterns
 

@@ -77,8 +77,8 @@ curl http://localhost:7100/actuator/health
 ```bash
 curl -X POST http://localhost:7100/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"username":"user","password":"userpass"}' \
-  -u user:userpass
+  -d '{"username":"user","password":"<USER_PASSWORD>"}' \
+  -u <USER_USERNAME>:<USER_PASSWORD>
 ```
 
 ### Run Bruno E2E Tests

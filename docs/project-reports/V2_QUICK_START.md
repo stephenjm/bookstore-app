@@ -23,8 +23,8 @@ docker compose up --build
 ### 2. Access the API
 
 Default credentials (dev profile):
-- Admin: `admin` / `adminpass`
-- User: `user` / `userpass`
+- Admin: `<ADMIN_USERNAME>` / `<ADMIN_PASSWORD>`
+- User: `<USER_USERNAME>` / `<USER_PASSWORD>`
 
 API runs on: `http://localhost:7100`
 
@@ -32,7 +32,7 @@ API runs on: `http://localhost:7100`
 
 #### List all Books with Inventory
 ```bash
-curl -u user:userpass http://localhost:7100/v2/books/9780306406157
+curl -u <USER_USERNAME>:<USER_PASSWORD> http://localhost:7100/v2/books/9780306406157
 ```
 
 Response:
@@ -50,13 +50,13 @@ Response:
 
 #### Add Item to Shopping Cart
 ```bash
-curl -u user:userpass -X POST \
+curl -u <USER_USERNAME>:<USER_PASSWORD> -X POST \
   "http://localhost:7100/v2/shopping-cart/items?bookIsbn=9780306406157&quantity=2"
 ```
 
 #### View Shopping Cart
 ```bash
-curl -u user:userpass http://localhost:7100/v2/shopping-cart
+curl -u <USER_USERNAME>:<USER_PASSWORD> http://localhost:7100/v2/shopping-cart
 ```
 
 Response:
@@ -79,7 +79,7 @@ Response:
 
 #### Place an Order
 ```bash
-curl -u user:userpass -X POST http://localhost:7100/v2/orders \
+curl -u <USER_USERNAME>:<USER_PASSWORD> -X POST http://localhost:7100/v2/orders \
   -H "Content-Type: application/json" \
   -d '{
     "items": [
@@ -113,7 +113,7 @@ Response (201 Created):
 
 #### View Your Orders
 ```bash
-curl -u user:userpass "http://localhost:7100/v2/orders?page=0&size=10"
+curl -u <USER_USERNAME>:<USER_PASSWORD> "http://localhost:7100/v2/orders?page=0&size=10"
 ```
 
 #### Complete an Order (Admin Only)
@@ -124,7 +124,7 @@ curl -u admin:adminpass -X POST \
 
 #### Cancel an Order
 ```bash
-curl -u user:userpass -X POST \
+curl -u <USER_USERNAME>:<USER_PASSWORD> -X POST \
   http://localhost:7100/v2/orders/1/cancel
 ```
 
