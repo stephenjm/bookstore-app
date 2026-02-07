@@ -190,22 +190,12 @@ docker-compose -f docker-compose-monitoring.yml up --build
 ### 3. Access Services
 - **API URL:** `http://localhost:7100`
 - **Jenkins:** `http://localhost:7000` (NEW - CI/CD automation)
-- **Admin:** `admin` / `adminpass`
-- **User:** `user` / `userpass`
+- **Admin:** `<ADMIN_USERNAME>` / `<ADMIN_PASSWORD>`
+- **User:** `<USER_USERNAME>` / `<USER_PASSWORD>`
 
-### 4. Access Monitoring Stack (NEW - Phase 2)
-- **Prometheus:** `http://localhost:7200` - Metrics & alerts (if using monitoring compose)
-- **Grafana:** `http://localhost:7300` - Dashboards (admin/admin)
-- **App Health:** `http://localhost:7100/actuator/health` - Application health check
-- **App Metrics:** `http://localhost:7100/actuator/prometheus` - Prometheus format metrics
-
-### 5. Try V2 Endpoints
-```bash
-# Get book with inventory
-curl -u user:userpass http://localhost:7100/v2/books/9780306406157
-
-# Add to shopping cart
-curl -u user:userpass -X POST \
+- Example requests (use placeholders and provide credentials via environment):
+- curl -u user:userpass http://localhost:7100/v2/books/9780306406157
+- curl -u user:userpass -X POST \
   "http://localhost:7100/v2/shopping-cart/items?bookIsbn=9780306406157&quantity=2"
 
 # Place an order

@@ -1,0 +1,9 @@
+{
+  "username": "user",
+  "password": "<USER_PASSWORD>",
+  "adminUsername": "admin",
+  "adminPassword": "<ADMIN_PASSWORD>",
+  "host": "localhost",
+  "port": 7100
+}
+
