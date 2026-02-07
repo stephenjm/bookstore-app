@@ -1,10 +1,14 @@
 package com.springboot.starter.integration;
 
 import com.springboot.starter.dto.CreateBookRequest;
-import com.springboot.starter.dto.LoginRequest;
+import com.springboot.starter.dto.RegisterRequest;
+import com.springboot.starter.service.UserService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.http.*;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -34,13 +38,62 @@ public class BookstoreE2ETest {
         registry.add("spring.datasource.password", mysql::getPassword);
     }
 
-    private static final String BASE_URL = "http://localhost:9090";
+    @LocalServerPort
+    private int port;
+
+    private String baseUrl;
+
+    @Autowired
+    private UserService userService;
+
     private static final RestTemplate restTemplate = new RestTemplate();
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
+    private String adminAuthHeader;
+    private String userAuthHeader;
+
+    @BeforeEach
+    public void setup() {
+        this.baseUrl = "http://localhost:" + port;
+
+        // Determine passwords: prefer env vars, otherwise use defaults for CI/test
+        String adminPass = System.getenv("ADMIN_DEFAULT_PASSWORD");
+        if (adminPass == null || adminPass.isBlank()) {
+            adminPass = "adminpass";
+        }
+        String userPass = System.getenv("USER_DEFAULT_PASSWORD");
+        if (userPass == null || userPass.isBlank()) {
+            userPass = "userpass";
+        }
+
+        // Programmatically create users for tests (idempotent in userService)
+        try {
+            RegisterRequest adminReq = new RegisterRequest();
+            adminReq.setUsername("admin");
+            adminReq.setPassword(adminPass);
+            userService.createAdmin(adminReq);
+        } catch (Exception ignored) {
+            // user may already exist
+        }
+
+        try {
+            RegisterRequest userReq = new RegisterRequest();
+            userReq.setUsername("user");
+            userReq.setPassword(userPass);
+            userService.register(userReq);
+        } catch (Exception ignored) {
+            // user may already exist
+        }
+
+        String adminAuth = "admin:" + adminPass;
+        this.adminAuthHeader = "Basic " + Base64.getEncoder().encodeToString(adminAuth.getBytes());
+        String userAuth = "user:" + userPass;
+        this.userAuthHeader = "Basic " + Base64.getEncoder().encodeToString(userAuth.getBytes());
+    }
+
     @Test
     public void anonymousCanListBooks() throws Exception {
-        ResponseEntity<String> resp = restTemplate.getForEntity(BASE_URL + "/books", String.class);
+        ResponseEntity<String> resp = restTemplate.getForEntity(baseUrl + "/books", String.class);
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
     }
 
@@ -54,12 +107,10 @@ public class BookstoreE2ETest {
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        String auth = "admin:adminpass";
-        String encoded = Base64.getEncoder().encodeToString(auth.getBytes());
-        headers.set("Authorization", "Basic " + encoded);
+        headers.set("Authorization", adminAuthHeader);
 
         HttpEntity<CreateBookRequest> entity = new HttpEntity<>(req, headers);
-        ResponseEntity<String> resp = restTemplate.postForEntity(BASE_URL + "/books", entity, String.class);
+        ResponseEntity<String> resp = restTemplate.postForEntity(baseUrl + "/books", entity, String.class);
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
     }
 }

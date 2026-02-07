@@ -197,8 +197,8 @@ curl http://localhost:7100/actuator/health
 # Try logging in
 curl -X POST http://localhost:7100/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"username":"user","password":"userpass"}' \
-  -u user:userpass
+  -d '{"username":"user","password":"<USER_PASSWORD>"}' \
+  -u <USER_USERNAME>:<USER_PASSWORD>
 ```
 
 ### Run Bruno Tests
@@ -258,4 +258,3 @@ mysql -u root -ppassword bookstore -e "SELECT * FROM flyway_schema_history;"
 
 **Expected Duration:** 5-10 minutes  
 **Success Indicator:** "Started bookstore-app Application in X seconds" message
-

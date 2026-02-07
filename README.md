@@ -199,12 +199,12 @@ docker-compose -f docker-compose-monitoring.yml up --build
   "http://localhost:7100/v2/shopping-cart/items?bookIsbn=9780306406157&quantity=2"
 
 # Place an order
-curl -u user:userpass -X POST http://localhost:7100/v2/orders \
-  -H "Content-Type: application/json" \
-  -d '{"items":[{"bookIsbn":"9780306406157","quantity":1}]}'
+# curl -u <USER_USERNAME>:<USER_PASSWORD> -X POST http://localhost:7100/v2/orders \
+#   -H "Content-Type: application/json" \
+#   -d '{"items":[{"bookIsbn":"9780306406157","quantity":1}]}'
 
 # View your orders
-curl -u user:userpass "http://localhost:7100/v2/orders?page=0&size=10"
+# curl -u <USER_USERNAME>:<USER_PASSWORD> "http://localhost:7100/v2/orders?page=0&size=10"
 ```
 
 ### 6. Verify Monitoring Stack (NEW - Phase 2)

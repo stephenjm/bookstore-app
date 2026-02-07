@@ -446,10 +446,10 @@ If any step fails, entire transaction rolls back and order is not created.
 # 1. Login
 curl -X POST http://localhost:7100/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"username":"user","password":"userpass"}'
+  -d '{"username":"user","password":"<USER_PASSWORD>"}'
 
 # 2. Get book with inventory
-curl -u user:userpass http://localhost:7100/v2/books/9780306406157
+# curl -u <USER_USERNAME>:<USER_PASSWORD> http://localhost:7100/v2/books/9780306406157
 
 # 3. Add to cart
 curl -u user:userpass -X POST \
