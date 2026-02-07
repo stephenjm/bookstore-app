@@ -7,7 +7,7 @@ plugins {
 }
 
 group = 'com.springboot'
-version = '0.3.1'
+version = '0.3.2'
 description = 'bookstore-app'
 
 java {
