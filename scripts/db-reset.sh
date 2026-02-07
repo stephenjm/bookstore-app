@@ -10,8 +10,23 @@ DOCKER_CONTAINER="bookstore-mysql"
 DOCKER_IMAGE="mysql:8.0"
 DB_NAME="bookstore"
 DB_USER="root"
-DB_PASSWORD="password"
+DB_PASSWORD="${DB_PASSWORD:-}"
 DB_PORT="3306"
+
+# If a local .env file exists, source it so developers can create .env from .env.example
+if [ -f ".env" ]; then
+    # shellcheck disable=SC1091
+    source .env
+fi
+
+# Fail early if DB_PASSWORD is not set
+if [ -z "$DB_PASSWORD" ]; then
+    echo "ERROR: DB_PASSWORD is not set. Create a .env file (copy .env.example) or export DB_PASSWORD in your shell."
+    exit 1
+fi
+
+# Provide a default DB_USER if not set via env
+DB_USER="${DB_USER:-root}"
 
 # Colors for output
 RED='\033[0;31m'

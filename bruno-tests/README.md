@@ -127,6 +127,19 @@ bruno-tests/
 2. App runs on `http://localhost:7100`
 3. Test users are auto-seeded by DataInitializer
 
+**Important (security):** Do NOT commit real credentials to the repository. Instead:
+
+- Copy `bruno-tests/environments/local.json.example` → `bruno-tests/environments/local.json` and update the `password`/`adminPassword` fields locally. The repository now includes `local.json.example` with placeholders and the real `local.json` is ignored by `.gitignore`.
+- Alternatively, export environment variables in your shell before running Bruno:
+
+```bash
+export ADMIN_DEFAULT_PASSWORD="adminpass"
+export USER_DEFAULT_PASSWORD="userpass"
+bruno run ./bruno-tests --env local
+```
+
+This allows safe local testing without storing credentials in source control.
+
 ---
 
 ### Development Environment

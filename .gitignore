@@ -39,3 +39,7 @@ out/
 ### Logs ###
 *.log
 logs/
+
+# Ignore local environment overrides
+.env
+bruno-tests/environments/local.json
