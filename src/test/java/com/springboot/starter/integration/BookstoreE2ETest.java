@@ -13,6 +13,9 @@ import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Base64;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -38,6 +41,33 @@ public class BookstoreE2ETest {
     private static final RestTemplate restTemplate = new RestTemplate();
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
+    private String resolveAdminAuth() {
+        // 1) Prefer explicit env var
+        String adminPass = System.getenv("ADMIN_DEFAULT_PASSWORD");
+        if (adminPass != null && !adminPass.isBlank()) {
+            return "admin:" + adminPass;
+        }
+        // 2) Try to read build/dev-credentials.txt created by DataInitializer in dev runs
+        Path creds = Path.of("build", "dev-credentials.txt");
+        if (Files.exists(creds)) {
+            try {
+                for (String line : Files.readAllLines(creds)) {
+                    if (line.startsWith("admin=")) {
+                        String[] parts = line.split("=", 2)[1].split(":", 2);
+                        if (parts.length == 2) {
+                            return parts[0] + ":" + parts[1];
+                        }
+                    }
+                }
+            } catch (IOException ignored) {
+                // ignore and fallback
+            }
+        }
+        // 3) Fallback for CI/Testcontainers runs - create admin user programmatically would be better
+        // Keep a safe default for legacy tests, but prefer to set ADMIN_DEFAULT_PASSWORD in CI
+        return "admin:adminpass";
+    }
+
     @Test
     public void anonymousCanListBooks() throws Exception {
         ResponseEntity<String> resp = restTemplate.getForEntity(BASE_URL + "/books", String.class);
@@ -54,7 +84,7 @@ public class BookstoreE2ETest {
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        String auth = "admin:adminpass";
+        String auth = resolveAdminAuth();
         String encoded = Base64.getEncoder().encodeToString(auth.getBytes());
         headers.set("Authorization", "Basic " + encoded);
 
