@@ -44,7 +44,7 @@ jobs:
       run: ./gradlew jacocoTestReport --no-daemon
 
     - name: Upload Coverage Reports
-      uses: codecov/codecov-action@v3
+      uses: codecov/codecov-action@v5
       with:
         files: ./build/reports/jacoco/test/jacocoTestReport.xml
         flags: unittests
